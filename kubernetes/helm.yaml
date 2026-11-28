@@ -54,10 +54,6 @@ spec:
   templatePatch: |
     metadata:
       annotations:
-        # manifests are only regenerated when a commit touches these paths, in
-        # any source (polling too, not just webhooks), so the $extra values dir
-        # must be listed or its changes never apply. Repo-root absolute since
-        # the values sources have no path.
         argocd.argoproj.io/manifest-generate-paths: '/{{ .path.path }}{{ if .chart.path }};/{{ .chart.path }}{{ end }}{{ if .values }};/{{ dir (default (printf "%s/values.yaml" (default .path.basename .name)) .values.path) }}{{ end }}'
     spec:
       sources:
