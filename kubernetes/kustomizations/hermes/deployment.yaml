@@ -149,8 +149,6 @@ spec:
               cpu: 1
               memory: 1Gi
           envFrom:
-            - secretRef:
-                name: hermes-secrets
             - configMapRef:
                 name: hermes-configmap-1
           securityContext:
@@ -192,8 +190,29 @@ spec:
           secret:
             secretName: hermes-bootstrap-secrets
         - name: managed-config
-          configMap:
-            name: hermes-config-file
+          projected:
+            sources:
+              - configMap:
+                  name: hermes-config-file
+                  items:
+                    - key: config.yaml
+                      path: config.yaml
+                      mode: 0444
+              - secret:
+                  name: hermes-managed-env
+                  items:
+                    - key: .env
+                      path: .env
+                      mode: 0440
+              - secret:
+                  name: hermes-profile-secrets
+                  items:
+                    - key: default.env
+                      path: profiles/default.env
+                      mode: 0440
+                    - key: family.env
+                      path: profiles/family.env
+                      mode: 0440
         - name: tools
           image:
             reference: cr.smigz.com/image-volume:0.2.0-dev
