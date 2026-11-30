@@ -12,6 +12,15 @@ display:
 memory:
   provider: honcho
 
+security:
+  allow_lazy_installs: false
+
+sessions:
+  auto_prune: true
+
+plugins:
+  auto_apply: false
+
 model:
   default: "qwen3.6-35b-a3b"
   # default: "qwen/qwen3.6-27b"
