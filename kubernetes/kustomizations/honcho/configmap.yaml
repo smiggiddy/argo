@@ -1,4 +1,5 @@
 LOG_LEVEL=INFO
+DREAM_HISTORY_RETENTION_DAYS=30
 AUTH_USE_AUTH=false
 CACHE_ENABLED=true
 CACHE_URL=redis://honcho-redis:6379/0?suppress=true

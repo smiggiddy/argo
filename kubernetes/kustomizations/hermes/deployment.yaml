@@ -67,6 +67,16 @@ spec:
                 rm "${tmp_key}"
               fi
 
+              for dir in installs uv-cache; do
+                mkdir -p "/deps/${dir}"
+                chown "${uid}:${gid}" "/deps/${dir}"
+              done
+
+              for dir in installs cache/uv; do
+                mkdir -p "${data_dir}/${dir}"
+                find "${data_dir}/${dir}" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+              done
+
               chmod 700 "${ssh_dir}"
               chmod 600 "${key_file}"
               chown -R "${uid}:${gid}" "${ssh_dir}"
@@ -91,6 +101,44 @@ spec:
             - name: bootstrap-secrets
               mountPath: /bootstrap-secrets
               readOnly: true
+            - name: deps
+              mountPath: /deps
+        - name: prune-generations
+          image: nousresearch/hermes-agent
+          command: ["/opt/hermes/.venv/bin/python", "-I", "-c"]
+          args:
+            - |
+              import json, pathlib, shutil, sys
+              for state in pathlib.Path("/opt/data/installs").glob("*/"):
+                  try:
+                      venv = json.loads((state / "facts.json").read_text())["packages"]["venv"]
+                      selected = pathlib.Path(venv["environment"]).parent
+                  except (OSError, ValueError, KeyError, TypeError) as exc:
+                      print(f"skip {state}: {exc!r}", file=sys.stderr)
+                      continue
+                  if selected.parent != state / "environments" or not (selected / "venv" / "pyvenv.cfg").is_file():
+                      print(f"skip {state}: selection {selected} not a local generation", file=sys.stderr)
+                      continue
+                  for gen in (state / "environments").iterdir():
+                      if gen.is_dir() and not gen.is_symlink() and gen != selected:
+                          shutil.rmtree(gen)
+                          shutil.rmtree(state / "leases" / "environments" / gen.name, ignore_errors=True)
+                          print(f"pruned {gen}")
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: deps
+              mountPath: /opt/data/installs
+              subPath: installs
       containers:
         - name: hermes-agent
           image: nousresearch/hermes-agent
@@ -117,6 +165,12 @@ spec:
               mountPath: /run
             - name: data
               mountPath: /opt/data
+            - name: deps
+              mountPath: /opt/data/installs
+              subPath: installs
+            - name: deps
+              mountPath: /opt/data/cache/uv
+              subPath: uv-cache
             - name: managed-config
               mountPath: /etc/hermes
               readOnly: true
@@ -131,6 +185,9 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: hermes
+        - name: deps
+          persistentVolumeClaim:
+            claimName: hermes-deps
         - name: bootstrap-secrets
           secret:
             secretName: hermes-bootstrap-secrets
