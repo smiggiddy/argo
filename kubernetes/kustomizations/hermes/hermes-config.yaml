@@ -46,6 +46,7 @@ providers:
     api_key: "${env:OPENAI_API_KEY}"
     discover_models: false
     models:
+      - gpt-6-luna
       - gpt-5.6-luna
       - gpt-5.4-mini
     extra_body:
@@ -60,7 +61,7 @@ providers:
 auxiliary:
   compression:
     provider: "openai"
-    model: "gpt-5.4-mini"
+    model: "gpt-6-luna"
     api_key: "${env:OPENAI_API_KEY}"
   web_extract:
     provider: "custom"
