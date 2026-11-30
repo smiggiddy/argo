@@ -147,7 +147,7 @@ spec:
           resources:
             requests:
               cpu: 1
-              memory: 1Gi
+              memory: 2Gi
           envFrom:
             - configMapRef:
                 name: hermes-configmap-1
