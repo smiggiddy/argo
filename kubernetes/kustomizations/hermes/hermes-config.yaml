@@ -8,6 +8,13 @@ multiplex_profiles: true
 
 display:
   tool_progress_command: true
+  platforms:
+    mattermost:
+      streaming: false
+
+streaming:
+  enabled: true
+  transport: auto
 
 security:
   allow_lazy_installs: false
