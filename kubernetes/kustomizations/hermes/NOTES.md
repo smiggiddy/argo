@@ -34,6 +34,26 @@ mounted into the `/etc/hermes` projected volume:
 - `/sethome` still writes to the PVC `.env`, but the OpenBao value overrides
   it on the next restart. Change home channels in OpenBao.
 
+## Memory provider is set per profile (2026-11-30)
+
+`memory.provider: honcho` lives in each profile's own PVC `config.yaml`
+(`/opt/data/config.yaml`, `/opt/data/profiles/family/config.yaml`), not in
+the managed `hermes-config.yaml`.
+
+- Why: PM's plugin-dependency discovery (`pm/plugins_state.py`) reads only
+  `<home>/config.yaml` and ignores the managed overlay. With a managed-only
+  provider, any config-driven dependency sync (an image bump that changes
+  pins, `pm.sync_venv`, the `ensure-deps` init) builds an environment
+  without `honcho-ai`, while the runtime keeps selecting honcho. Upstream:
+  NousResearch/hermes-agent#161959.
+- Fix for a rebuilt or new profile (not in git, one-time):
+  `hermes [-p <profile>] config set memory.provider honcho`, then
+  `hermes [-p <profile>] plugins install honcho --yes-deps --enable`.
+- Check: `pm.workspace.build_member_dirs(extras)` must list each profile's
+  `plugins/honcho`, and the selected environment must import `honcho`.
+- Once the upstream fix ships, the provider can move back into the managed
+  config.
+
 ## Per-profile credential scoping (2026-07-19) — SUPERSEDES parts of the multiplex notes below
 
 Post-v0.18.2 main builds completed the per-profile credential model (upstream
