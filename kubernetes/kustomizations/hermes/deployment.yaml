@@ -139,6 +139,46 @@ spec:
             - name: deps
               mountPath: /opt/data/installs
               subPath: installs
+        - name: ensure-deps
+          image: nousresearch/hermes-agent
+          workingDir: /opt/hermes
+          command: ["/opt/hermes/.venv/bin/python", "-c"]
+          args:
+            - |
+              from pathlib import Path
+              import pm
+              from pm.install import venv_is_current
+              extras = ["exa"]
+              if venv_is_current(extras=extras, project_root=Path("/opt/hermes")):
+                  print("dependencies current")
+              else:
+                  pm.sync_venv(extras, explicit=True)
+          envFrom:
+            - configMapRef:
+                name: hermes-configmap-1
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /opt/data
+            - name: deps
+              mountPath: /opt/data/installs
+              subPath: installs
+            - name: deps
+              mountPath: /opt/data/cache/uv
+              subPath: uv-cache
+            - name: managed-config
+              mountPath: /etc/hermes
+              readOnly: true
       containers:
         - name: hermes-agent
           image: nousresearch/hermes-agent
@@ -147,7 +187,7 @@ spec:
           resources:
             requests:
               cpu: 1
-              memory: 1Gi
+              memory: 2Gi
           envFrom:
             - configMapRef:
                 name: hermes-configmap-1
