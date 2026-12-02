@@ -291,7 +291,11 @@ configs:
       issuer: https://auth.thecodedom.com/application/o/argo-cd-k3s/
       clientID: 4e1ebe14-d2f5-4163-a643-9f49793c5645
       cliClientID: 4e1ebe14-d2f5-4163-a643-9f49793c5645
-      requestedScopes: [openid, profile, email]
+      # offline_access: authentik only issues a refresh token when asked for
+      # it. refreshTokenThreshold: renew the session this long before the
+      # 24h authentik ID token expires instead of logging out.
+      requestedScopes: [openid, profile, email, offline_access]
+      refreshTokenThreshold: 1h
       enablePKCEAuthentication: true
   params:
     server.insecure: true
