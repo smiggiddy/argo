@@ -11,7 +11,7 @@ spec:
     searches:
       {{- toYaml . | nindent 6 }}
   {{- end }}
-  entrypoint: run
+  entrypoint: main
   onExit: notify
   activeDeadlineSeconds: {{ .Values.deadlineSeconds }}
   arguments:
@@ -34,6 +34,11 @@ spec:
           - key: vault-password
             path: vault-password
   templates:
+    - name: main
+      steps:
+        - - name: run
+            template: run
+
     - name: run
       nodeSelector:
         {{- toYaml .Values.nodeSelector | nindent 8 }}
