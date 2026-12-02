@@ -59,10 +59,34 @@ spec:
         args:
           - |
             set -eu
-            set -- "playbooks/$PLAYBOOK"
+            mkdir -p /tmp/runner/env
+            cp /secrets/ssh-private-key /tmp/runner/env/ssh_key
+            set -- run /tmp/runner --ident run --project-dir /src/ansible -p "playbooks/$PLAYBOOK"
             [ -n "$LIMIT" ] && set -- "$@" --limit "$LIMIT"
-            [ -n "$TAGS" ] && set -- "$@" --tags "$TAGS"
-            exec ansible-playbook "$@" $EXTRA_ARGS
+            CMDLINE="${TAGS:+--tags $TAGS} $EXTRA_ARGS"
+            [ -n "${CMDLINE# }" ] && set -- "$@" --cmdline "$CMDLINE"
+            rc=0
+            ansible-runner "$@" || rc=$?
+            python3 - > /tmp/summary <<'EOF' || true
+            import glob, json
+            s = {}
+            for f in glob.glob("/tmp/runner/artifacts/run/job_events/*.json"):
+                with open(f) as fh:
+                    e = json.load(fh)
+                if e.get("event") == "playbook_on_stats":
+                    s = e["event_data"]
+            if s:
+                hosts = s.get("processed") or {}
+                dark = sorted(s.get("dark") or {})
+                failed = sorted(h for h in (s.get("failures") or {}) if h not in dark)
+                parts = [f"{len(hosts) - len(dark) - len(failed)}/{len(hosts)} hosts ok"]
+                if dark:
+                    parts.append("unreachable: " + ", ".join(dark))
+                if failed:
+                    parts.append("failed: " + ", ".join(failed))
+                print(" | ".join(parts), end="")
+            EOF
+            exit $rc
         env:
           - name: PLAYBOOK
             value: {{ "'{{workflow.parameters.playbook}}'" }}
@@ -74,14 +98,19 @@ spec:
             value: {{ "'{{workflow.parameters.extra-args}}'" }}
           - name: ANSIBLE_REMOTE_USER
             value: {{ .Values.remoteUser }}
-          - name: ANSIBLE_PRIVATE_KEY_FILE
-            value: /secrets/ssh-private-key
           - name: ANSIBLE_VAULT_PASSWORD_FILE
             value: /secrets/vault-password
         volumeMounts:
           - name: secrets
             mountPath: /secrets
             readOnly: true
+      outputs:
+        parameters:
+          - name: summary
+            globalName: summary
+            valueFrom:
+              path: /tmp/summary
+              default: ""
 
     - name: notify
       steps:
@@ -95,10 +124,16 @@ spec:
         command: [sh, -c]
         args:
           - |
+            case "$SUMMARY" in *workflow.outputs*) SUMMARY= ;; esac
+            SUMMARY=$(printf '%s' "$SUMMARY" | tr -d '"\\')
+            TEXT="ansible \`$WF_NAME\` $WF_STATUS: {{ .Values.argoUrl }}/workflows/$WF_NAMESPACE/$WF_NAME"
+            [ -n "$SUMMARY" ] && TEXT="$TEXT\\n$SUMMARY"
             curl -fsS -X POST -H 'Content-Type: application/json' \
-              -d "{\"text\": \"ansible \`$WF_NAME\` $WF_STATUS: {{ .Values.argoUrl }}/workflows/$WF_NAMESPACE/$WF_NAME\"}" \
+              -d "{\"text\": \"$TEXT\"}" \
               "$WEBHOOK_URL"
         env:
+          - name: SUMMARY
+            value: {{ "'{{workflow.outputs.parameters.summary}}'" }}
           - name: WF_NAME
             value: {{ "'{{workflow.name}}'" }}
           - name: WF_NAMESPACE
