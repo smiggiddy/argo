@@ -11,6 +11,7 @@
 #   chart.version      chart version or git revision (required)
 #   sync: manual       drop the automated sync policy
 #   skipCrds: true     don't install the chart's CRDs
+#   serverSideDiff: false  compare with the client-side diff instead
 #   syncOptions        extra spec.syncPolicy.syncOptions
 #   ignoreDifferences  passed through to spec.ignoreDifferences
 #   values.repo        extra git repo with a values file, applied after values.yaml
@@ -55,6 +56,9 @@ spec:
     metadata:
       annotations:
         argocd.argoproj.io/manifest-generate-paths: '/{{ .path.path }}{{ if .chart.path }};/{{ .chart.path }}{{ end }}{{ if .values }};/{{ dir (default (printf "%s/values.yaml" (default .path.basename .name)) .values.path) }}{{ end }}'
+        {{- if and (hasKey . "serverSideDiff") (not .serverSideDiff) }}
+        argocd.argoproj.io/compare-options: ServerSideDiff=false
+        {{- end }}
     spec:
       sources:
         - repoURL: '{{ .chart.repo }}'
