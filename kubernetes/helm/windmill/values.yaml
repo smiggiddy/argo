@@ -15,8 +15,25 @@ windmill:
   extraReplicas: 1
 
   # Enterprise-only content search: 2Gi + 50Gi ephemeral for nothing on CE.
+  # Enterprise-only content search: 2Gi + 50Gi ephemeral for nothing on CE.
   indexer:
     enabled: false
+
+  # Windmill loads SSO/OAuth clients from /usr/src/app/oauth.json (the server
+  # binary's working directory). The windmill-sso ExternalSecret renders the
+  # JSON from openbao. Only the server handles logins; workers need nothing.
+  app:
+    volumes:
+      - name: oauth-config
+        secret:
+          secretName: windmill-sso
+          items:
+            - key: oauth.json
+              path: oauth.json
+    volumeMounts:
+      - name: oauth-config
+        mountPath: /usr/src/app/oauth.json
+        subPath: oauth.json
 
   workerGroups:
     - name: default
