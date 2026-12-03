@@ -10,6 +10,15 @@ resources:
   - ./sandbox-netpol.yaml
   - ./sandbox-server-secret.yaml
   - ./sandbox-client-secret.yaml
+  - ./sandbox-ssh-serviceaccount.yaml
+  - ./sandbox-ssh-ca.yaml
+  - ./sandbox-default-ssh-cert.yaml
+  - ./sandbox-default-deployment.yaml
+  - ./sandbox-default-pvc.yaml
+  - ./sandbox-default-service.yaml
+  - ./sandbox-default-netpol.yaml
+  - ./sandbox-default-server-secret.yaml
+  - ./sandbox-default-client-secret.yaml
 
 images:
   - name: nousresearch/hermes-agent

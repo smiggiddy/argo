@@ -1,6 +1,8 @@
 Port 2222
 HostKey /etc/ssh/keys/ssh_host_ed25519_key
 AuthorizedKeysFile /etc/ssh/keys/authorized_keys
+TrustedUserCAKeys /etc/ssh/keys/trusted_user_ca
+AuthorizedPrincipalsFile /etc/ssh/keys/principals
 AllowUsers sandbox
 PubkeyAuthentication yes
 PasswordAuthentication no

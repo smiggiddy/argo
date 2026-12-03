@@ -260,6 +260,16 @@ spec:
                     - key: ssh_key
                       path: profiles/family_ssh_key
                       mode: 0440
+              - secret:
+                  name: hermes-sandbox-default-client
+                  optional: true
+                  items:
+                    - key: ssh_key
+                      path: profiles/default_ssh_key
+                      mode: 0440
+                    - key: ssh_key-cert.pub
+                      path: profiles/default_ssh_key-cert.pub
+                      mode: 0440
         - name: tools
           image:
             reference: cr.smigz.com/image-volume:0.2.0-dev
