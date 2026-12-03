@@ -260,6 +260,9 @@ spec:
                     - key: ssh_key
                       path: profiles/family_ssh_key
                       mode: 0440
+                    - key: ssh_key-cert.pub
+                      path: profiles/family_ssh_key-cert.pub
+                      mode: 0440
               - secret:
                   name: hermes-sandbox-default-client
                   optional: true

@@ -28,13 +28,10 @@ spec:
           type: RuntimeDefault
       containers:
         - name: sandbox
-          image: ghcr.io/smiggiddy/hermes-sandbox:latest
+          image: ghcr.io/smiggiddy/hermes-sandbox:1.0.8
           ports:
             - containerPort: 2222
               name: ssh
-          readinessProbe:
-            tcpSocket:
-              port: ssh
           resources:
             requests:
               cpu: 50m
@@ -57,8 +54,8 @@ spec:
               readOnly: true
       volumes:
         - name: home
-          emptyDir:
-            sizeLimit: 2Gi
+          persistentVolumeClaim:
+            claimName: hermes-sandbox
         - name: tmp
           emptyDir:
             sizeLimit: 1Gi

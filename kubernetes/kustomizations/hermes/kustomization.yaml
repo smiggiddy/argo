@@ -6,6 +6,7 @@ resources:
   - ./secret-bootstrap.yaml
   - ./sandbox-runtime-class.yaml
   - ./sandbox-deployment.yaml
+  - ./sandbox-pvc.yaml
   - ./sandbox-service.yaml
   - ./sandbox-netpol.yaml
   - ./sandbox-server-secret.yaml
@@ -13,6 +14,7 @@ resources:
   - ./sandbox-ssh-serviceaccount.yaml
   - ./sandbox-ssh-ca.yaml
   - ./sandbox-default-ssh-cert.yaml
+  - ./sandbox-family-ssh-cert.yaml
   - ./sandbox-default-deployment.yaml
   - ./sandbox-default-pvc.yaml
   - ./sandbox-default-service.yaml
