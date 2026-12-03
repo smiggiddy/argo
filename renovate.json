@@ -30,6 +30,13 @@
       "groupSlug": "hermes-agent"
     },
     {
+      "description": "New sandbox images restart the Hermes sandboxes: one PR for both, never automerge",
+      "matchPackageNames": ["ghcr.io/smiggiddy/hermes-sandbox"],
+      "groupName": "hermes-sandbox",
+      "groupSlug": "hermes-sandbox",
+      "automerge": false
+    },
+    {
       "description": "opengym api and web are released together: one PR for both",
       "matchPackageNames": ["ghcr.io/duartesantos8/opengym-api", "ghcr.io/duartesantos8/opengym-web"],
       "groupName": "opengym",
