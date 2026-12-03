@@ -50,3 +50,4 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: windmill-pg
+        serverName: windmill-pg-v2

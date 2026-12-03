@@ -45,6 +45,7 @@ windmill:
         limits:
           memory: 2Gi
     - name: native
+      privileged: false
       replicas: 1
       resources:
         requests:
