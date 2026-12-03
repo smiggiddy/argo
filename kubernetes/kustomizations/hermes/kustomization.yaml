@@ -4,6 +4,12 @@ resources:
   - ./service.yaml
   - ./secret.yaml
   - ./secret-bootstrap.yaml
+  - ./sandbox-runtime-class.yaml
+  - ./sandbox-deployment.yaml
+  - ./sandbox-service.yaml
+  - ./sandbox-netpol.yaml
+  - ./sandbox-server-secret.yaml
+  - ./sandbox-client-secret.yaml
 
 images:
   - name: nousresearch/hermes-agent

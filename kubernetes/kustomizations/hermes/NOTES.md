@@ -34,6 +34,21 @@ mounted into the `/etc/hermes` projected volume:
 - `/sethome` still writes to the PVC `.env`, but the OpenBao value overrides
   it on the next restart. Change home channels in OpenBao.
 
+## Family tools run in a sandbox pod (2026-12-03)
+
+The family profile's file and Python tools run over SSH in `hermes-sandbox`
+(`sandbox-*.yaml`, image in `images/hermes-sandbox`), not in the Hermes pod.
+
+Set in the family profile's PVC `config.yaml`, in this order:
+
+1. `terminal.backend: ssh`, `terminal.ssh_host: hermes-sandbox`,
+   `terminal.ssh_user: sandbox`,
+   `terminal.ssh_key: /etc/hermes/profiles/family_ssh_key`
+2. Only then add `file` and `code_execution` to `platform_toolsets.mattermost`.
+
+If `terminal.backend` is missing, Hermes falls back to `local` and those tools
+run in the Hermes pod, where they can read the default profile's data.
+
 ## Memory provider is set per profile (2026-11-30)
 
 `memory.provider: honcho` lives in each profile's own PVC `config.yaml`
