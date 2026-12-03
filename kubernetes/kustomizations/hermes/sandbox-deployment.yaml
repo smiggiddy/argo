@@ -34,9 +34,6 @@ spec:
           ports:
             - containerPort: 2222
               name: ssh
-          readinessProbe:
-            tcpSocket:
-              port: ssh
           resources:
             requests:
               cpu: 50m
