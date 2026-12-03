@@ -8,4 +8,4 @@ resources:
 
 images:
   - name: itzcrazykns1337/vane
-    newTag: slim-latest@sha256:aaf9da6bf76f01480c3e755388421029982e819773cbcecdcf0e9621a10e0690
+    newTag: slim-latest@sha256:9c8c770bf439d34a6f7ef8cbe2a5d562d0700b70d94dbf757432d5f3471ebf6f
