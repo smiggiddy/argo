@@ -59,8 +59,8 @@ spec:
               readOnly: true
       volumes:
         - name: home
-          emptyDir:
-            sizeLimit: 2Gi
+          persistentVolumeClaim:
+            claimName: hermes-sandbox
         - name: tmp
           emptyDir:
             sizeLimit: 1Gi
