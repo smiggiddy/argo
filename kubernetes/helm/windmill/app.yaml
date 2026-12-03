@@ -1,0 +1,7 @@
+namespace: windmill
+group: homelab
+chart:
+  repo: https://windmill-labs.github.io/windmill-helm-charts
+  name: windmill
+  # renovate: datasource=helm depName=windmill registryUrl=https://windmill-labs.github.io/windmill-helm-charts
+  version: 4.0.345

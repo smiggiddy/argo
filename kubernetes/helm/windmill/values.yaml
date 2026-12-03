@@ -1,0 +1,53 @@
+# Windmill CE on the chart's built-in ingress, database on CNPG
+# (kustomizations/cnpg-databases/windmill-pg.yaml), chart's demo postgres
+# and minio disabled.
+windmill:
+  baseProtocol: https
+  baseDomain: windmill.lab.smig.tech
+
+  # The CNPG <cluster>-app secret carries the full connection string in `uri`.
+  databaseUrlSecretName: windmill-pg-app
+  databaseUrlSecretKey: uri
+
+  appReplicas: 1
+
+  # windmill-extra: LSP/debugger for the Monaco editor. Keep, it is cheap.
+  extraReplicas: 1
+
+  # Enterprise-only content search: 2Gi + 50Gi ephemeral for nothing on CE.
+  indexer:
+    enabled: false
+
+  workerGroups:
+    - name: default
+      replicas: 2
+      resources:
+        requests:
+          cpu: 250m
+          memory: 1Gi
+        limits:
+          memory: 2Gi
+    - name: native
+      replicas: 1
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+        limits:
+          memory: 1Gi
+
+ingress:
+  annotations:
+    cert-manager.io/cluster-issuer: cluster-ca-issuer
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    external-dns.alpha.kubernetes.io/target: k3s.lab.smig.tech.
+  tls:
+    - secretName: windmill-tls
+      hosts:
+        - windmill.lab.smig.tech
+
+postgresql:
+  enabled: false
+
+minio:
+  enabled: false

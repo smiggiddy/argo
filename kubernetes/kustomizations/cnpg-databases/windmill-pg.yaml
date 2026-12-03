@@ -1,0 +1,52 @@
+# Windmill keeps its entire state in Postgres. It needs the cluster roles
+# windmill_user and windmill_admin (BYPASSRLS) created by a superuser before
+# its first migration -- inlined from
+# https://raw.githubusercontent.com/windmill-labs/windmill/main/init-db-as-superuser.sql
+# plus the grants to the app owner user.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: windmill-pg
+  namespace: windmill
+spec:
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ClusterImageCatalog
+    name: postgresql
+    major: 18
+  instances: 1
+  enablePDB: false
+  storage:
+    size: 5Gi
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "1Gi"
+      cpu: "1"
+  bootstrap:
+    initdb:
+      database: windmill
+      owner: windmill
+      encoding: UTF8
+      localeCType: C
+      localeCollate: C
+      postInitApplicationSQL:
+        - CREATE ROLE windmill_user;
+        - CREATE ROLE windmill_admin WITH BYPASSRLS;
+        - GRANT windmill_user TO windmill_admin;
+        - GRANT USAGE ON SCHEMA public TO windmill_user, windmill_admin;
+        - GRANT ALL ON ALL TABLES IN SCHEMA public TO windmill_user;
+        - GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO windmill_user;
+        - ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO windmill_user;
+        - ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO windmill_user;
+        - GRANT windmill_user TO windmill;
+        - GRANT windmill_admin TO windmill;
+
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      enabled: true
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: windmill-pg

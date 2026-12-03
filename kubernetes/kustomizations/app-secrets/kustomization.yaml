@@ -8,3 +8,4 @@ resources:
   - ./forgejo-secrets.yaml
   - ./garage-secrets.yaml
   - ./gatus-secrets.yaml
+  - ./windmill-secrets.yaml
