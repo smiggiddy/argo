@@ -34,27 +34,23 @@ mounted into the `/etc/hermes` projected volume:
 - `/sethome` still writes to the PVC `.env`, but the OpenBao value overrides
   it on the next restart. Change home channels in OpenBao.
 
-## Family tools run in a sandbox pod (2026-12-03)
+## Tools run in sandbox pods (2026-12-03)
 
-The family profile's file and Python tools run over SSH in `hermes-sandbox`
+Terminal, file and Python tools run over SSH in a sandbox pod per profile
 (`sandbox-*.yaml`, image in `images/hermes-sandbox`), not in the Hermes pod.
 
-Set in the family profile's PVC `config.yaml`, in this order:
+| Profile | Sandbox | Network |
+|---|---|---|
+| default | `hermes-sandbox-default` | public internet only |
+| family | `hermes-sandbox` | none |
 
-1. `terminal.backend: ssh`, `terminal.ssh_host: hermes-sandbox`,
-   `terminal.ssh_user: sandbox`,
-   `terminal.ssh_key: /etc/hermes/profiles/family_ssh_key`
-2. Only then add `file` and `code_execution` to `platform_toolsets.mattermost`.
+`hermes-config.yaml` pins `terminal.backend: ssh` for every profile, so a lost
+profile config makes these tools fail instead of running in the Hermes pod. To
+run them locally again, change it there; `hermes config set` refuses.
 
-If `terminal.backend` is missing, Hermes falls back to `local` and those tools
-run in the Hermes pod, where they can read the default profile's data.
-
-The default profile has its own sandbox, `hermes-sandbox-default`, with the
-tools image volume, a persistent home and public internet access only. Its PVC
-`config.yaml` uses the same `terminal.*` keys with
-`ssh_host: hermes-sandbox-default` and
-`ssh_key: /etc/hermes/profiles/default_ssh_key`. That key and its certificate
-are issued by OpenBao, valid for 24 hours and renewed hourly.
+Each profile's PVC `config.yaml` still needs its own `terminal.ssh_host` (the
+sandbox name) and `terminal.ssh_key` (`/etc/hermes/profiles/<profile>_ssh_key`).
+OpenBao issues the keys and certificates, valid for 24 hours and renewed hourly.
 
 ## Memory provider is set per profile (2026-11-30)
 

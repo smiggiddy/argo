@@ -25,6 +25,33 @@ sessions:
 plugins:
   auto_apply: false
 
+terminal:
+  backend: ssh
+  ssh_user: sandbox
+
+platform_toolsets:
+  mattermost: [safe, memory, session_search, todo, clarify, tts, file, code_execution, skills]
+
+quick_commands:
+  exa:
+    type: exec
+    command: >-
+      /opt/hermes/bin/hermes -p default config set web.search_backend exa >/dev/null 2>&1
+      && echo 'Searches now use Exa. Send /searxng to switch back.'
+      || echo 'Could not switch the search provider.'
+  parallel:
+    type: exec
+    command: >-
+      /opt/hermes/bin/hermes -p default config set web.search_backend parallel >/dev/null 2>&1
+      && echo 'Searches now use Parallel. Send /searxng to switch back.'
+      || echo 'Could not switch the search provider.'
+  searxng:
+    type: exec
+    command: >-
+      /opt/hermes/bin/hermes -p default config set web.search_backend searxng >/dev/null 2>&1
+      && echo 'Searches are back on SearXNG.'
+      || echo 'Could not switch the search provider.'
+
 model:
   default: "qwen3.6-35b-a3b"
   # default: "qwen/qwen3.6-27b"
