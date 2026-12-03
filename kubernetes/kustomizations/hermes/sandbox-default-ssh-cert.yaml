@@ -1,0 +1,18 @@
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: VaultDynamicSecret
+metadata:
+  name: hermes-sandbox-default-ssh-cert
+spec:
+  path: ssh-sandbox/issue/default
+  method: POST
+  parameters:
+    key_type: ed25519
+  resultType: Data
+  provider:
+    server: http://openbao.openbao.svc:8200
+    auth:
+      kubernetes:
+        mountPath: kubernetes
+        role: hermes-sandbox-ssh
+        serviceAccountRef:
+          name: hermes-sandbox-ssh

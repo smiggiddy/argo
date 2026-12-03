@@ -49,6 +49,13 @@ Set in the family profile's PVC `config.yaml`, in this order:
 If `terminal.backend` is missing, Hermes falls back to `local` and those tools
 run in the Hermes pod, where they can read the default profile's data.
 
+The default profile has its own sandbox, `hermes-sandbox-default`, with the
+tools image volume, a persistent home and public internet access only. Its PVC
+`config.yaml` uses the same `terminal.*` keys with
+`ssh_host: hermes-sandbox-default` and
+`ssh_key: /etc/hermes/profiles/default_ssh_key`. That key and its certificate
+are issued by OpenBao, valid for 24 hours and renewed hourly.
+
 ## Memory provider is set per profile (2026-11-30)
 
 `memory.provider: honcho` lives in each profile's own PVC `config.yaml`

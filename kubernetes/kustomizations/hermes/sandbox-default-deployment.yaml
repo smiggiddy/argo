@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hermes-sandbox-default
+  labels:
+    app: hermes-sandbox-default
+spec:
+  selector:
+    matchLabels:
+      app: hermes-sandbox-default
+  replicas: 1
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: hermes-sandbox-default
+    spec:
+      runtimeClassName: gvisor
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 1000
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: sandbox
+          image: ghcr.io/smiggiddy/hermes-sandbox:latest
+          ports:
+            - containerPort: 2222
+              name: ssh
+          readinessProbe:
+            tcpSocket:
+              port: ssh
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: home
+              mountPath: /home/sandbox
+            - name: tmp
+              mountPath: /tmp
+            - name: ssh-keys
+              mountPath: /etc/ssh/keys
+              readOnly: true
+            - name: tools
+              mountPath: /opt/tools
+              readOnly: true
+      volumes:
+        - name: home
+          persistentVolumeClaim:
+            claimName: hermes-sandbox-default
+        - name: tmp
+          emptyDir:
+            sizeLimit: 2Gi
+        - name: ssh-keys
+          secret:
+            secretName: hermes-sandbox-default-server
+            defaultMode: 0440
+        - name: tools
+          image:
+            reference: cr.smigz.com/image-volume:0.2.0-dev
+            pullPolicy: IfNotPresent
