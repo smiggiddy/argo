@@ -13,8 +13,6 @@ spec:
     type: Recreate
   template:
     metadata:
-      annotations:
-        ssh-auth: certificates
       labels:
         app: hermes-sandbox
     spec:
@@ -30,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: sandbox
-          image: ghcr.io/smiggiddy/hermes-sandbox:latest
+          image: ghcr.io/smiggiddy/hermes-sandbox:1.0.8
           ports:
             - containerPort: 2222
               name: ssh
