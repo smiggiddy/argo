@@ -152,6 +152,16 @@
     },
     {
       "customType": "regex",
+      "description": "gVisor version passed to the install-gvisor Ansible schedule",
+      "managerFilePatterns": ["/^kubernetes/helm/ansible-schedules/values\\.yaml$/"],
+      "matchStrings": ["gvisor_version=(?<currentValue>[0-9.]+)"],
+      "depNameTemplate": "google/gvisor",
+      "datasourceTemplate": "github-tags",
+      "extractVersionTemplate": "^release-(?<version>.+)$",
+      "versioningTemplate": "semver-coerced"
+    },
+    {
+      "customType": "regex",
       "description": "GitHub release URLs in kustomizations",
       "managerFilePatterns": [
         "/^kubernetes/kustomizations/.+\\.ya?ml$/"

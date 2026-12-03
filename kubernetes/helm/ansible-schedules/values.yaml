@@ -3,3 +3,7 @@ schedules:
     schedule: "5 7 * * 5"
     playbook: patch-systems.yml
     limit: "always_on:headscales"
+  install-gvisor:
+    schedule: "0 6 * * 5"
+    playbook: gvisor.yml
+    extraArgs: "-e gvisor_version=20261130.0"
