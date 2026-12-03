@@ -253,6 +253,13 @@ spec:
                     - key: family.env
                       path: profiles/family.env
                       mode: 0440
+              - secret:
+                  name: hermes-sandbox-client
+                  optional: true
+                  items:
+                    - key: ssh_key
+                      path: profiles/family_ssh_key
+                      mode: 0440
         - name: tools
           image:
             reference: cr.smigz.com/image-volume:0.2.0-dev
