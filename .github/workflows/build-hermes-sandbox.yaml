@@ -9,7 +9,6 @@ on:
     branches: [main]
     paths:
       - images/hermes-sandbox/**
-      - .github/workflows/build-hermes-sandbox.yaml
   workflow_dispatch:
 
 permissions:
