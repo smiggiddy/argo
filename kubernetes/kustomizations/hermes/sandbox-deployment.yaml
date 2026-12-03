@@ -13,6 +13,8 @@ spec:
     type: Recreate
   template:
     metadata:
+      annotations:
+        ssh-auth: certificates
       labels:
         app: hermes-sandbox
     spec:

@@ -13,6 +13,7 @@ resources:
   - ./sandbox-ssh-serviceaccount.yaml
   - ./sandbox-ssh-ca.yaml
   - ./sandbox-default-ssh-cert.yaml
+  - ./sandbox-family-ssh-cert.yaml
   - ./sandbox-default-deployment.yaml
   - ./sandbox-default-pvc.yaml
   - ./sandbox-default-service.yaml
