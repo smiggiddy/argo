@@ -34,6 +34,29 @@ spec:
         secretKeyRef:
           name: mattermost-sso
           key: client_secret
+  podExtensions:
+    sidecarContainers:
+      - name: mobile-bridge
+        image: ghcr.io/server-camp/mattermost-oidc-plugin/mobile-bridge:0.8.1@sha256:95e8ef875416f729bab55eb80d0acdb0b87d8178509aa81ec5e362831b9d3b28
+        env:
+          - name: UPSTREAM
+            value: "http://127.0.0.1:8065"
+          - name: LISTEN
+            value: ":8066"
+        ports:
+          - name: mobile-bridge
+            containerPort: 8066
+        resources:
+          requests:
+            cpu: 5m
+            memory: 16Mi
+          limits:
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
   ingress:
     enabled: false
   database:

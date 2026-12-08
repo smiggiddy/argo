@@ -27,6 +27,14 @@ spec:
   entryPoints:
     - cloudflare
   routes:
+    - match: Host(`mattermost.thecodedom.com`) && ((Path(`/api/v4/config/client`) && HeaderRegexp(`User-Agent`, `Mattermost Mobile/`)) || Path(`/oauth/openid/mobile_login`))
+      kind: Rule
+      priority: 100
+      middlewares:
+        - name: public-ratelimit
+      services:
+        - name: mobile-bridge
+          port: 8066
     - match: Host(`mattermost.thecodedom.com`)
       kind: Rule
       middlewares:
