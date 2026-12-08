@@ -34,9 +34,6 @@ env:
   # renovate: datasource=docker depName=ubuntu
   BASE_IMAGE_TAG: "26.04"
   BASE_IMAGE_ARM64_DIGEST: "sha256:f144425ff09be612d6d9ad965196e9cdc23dae1f42110a8a11a3e9a8198759f7"
-  # renovate: datasource=github-releases depName=server-camp/mattermost-oidc-plugin
-  OIDC_PLUGIN_VERSION: "v0.8.1"
-  OIDC_PLUGIN_SHA256: "sha256:3d61a06c5431e40eb6c928670e4a60a06b6b57a6ebeb2c8e9170549b5cccde9d"
 
 jobs:
   build:
@@ -74,16 +71,14 @@ jobs:
           fi
 
           # .Image is the config for a single manifest, or a platform map for an index
-          labels=$(jq -c '
+          existing_base=$(jq -r '
             (if has("config") then . else (.["linux/arm64"] // {}) end)
-            | .config.Labels // {}' <<< "${image}")
-          existing_base=$(jq -r '.["org.opencontainers.image.base.digest"] // ""' <<< "${labels}")
-          existing_plugin=$(jq -r '.["com.smigz.mattermost-oidc.digest"] // ""' <<< "${labels}")
-          if [ "${existing_base}" = "${BASE_IMAGE_ARM64_DIGEST}" ] && [ "${existing_plugin}" = "${OIDC_PLUGIN_SHA256}" ]; then
-            echo "${TAG} already built from ${existing_base} with plugin ${existing_plugin}, skipping" | tee -a "$GITHUB_STEP_SUMMARY"
+            | .config.Labels["org.opencontainers.image.base.digest"] // ""' <<< "${image}")
+          if [ "${existing_base}" = "${BASE_IMAGE_ARM64_DIGEST}" ]; then
+            echo "${TAG} already built from ${existing_base}, skipping" | tee -a "$GITHUB_STEP_SUMMARY"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
-            echo "${TAG} exists but base is '${existing_base:-unknown}' and plugin is '${existing_plugin:-unknown}', rebuilding"
+            echo "${TAG} exists but base is '${existing_base:-unknown}', rebuilding"
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -116,8 +111,6 @@ jobs:
             print "COPY smigtech.pem /usr/local/share/ca-certificates/ca.crt"
             print "RUN update-ca-certificates"
             print ""
-            print "COPY --chown=2000:2000 mattermost-oidc.tar.gz /mattermost/prepackaged_plugins/mattermost-oidc.tar.gz"
-            print ""
             print "# Gather shared libraries needed by document processing binaries"
             print "RUN mkdir -p /staging/usr/lib && \\"
             print "  for bin in /usr/bin/pdftotext /usr/bin/wvText /usr/bin/wvWare /usr/bin/unrtf /usr/bin/tidy; do \\"
@@ -149,11 +142,6 @@ jobs:
             exit 1
           fi
 
-          if ! grep -q 'prepackaged_plugins/mattermost-oidc.tar.gz' Dockerfile; then
-            echo "::error::Failed to add OIDC plugin bundle"
-            exit 1
-          fi
-
           echo "=== Patched Dockerfile ==="
           cat Dockerfile
           echo "=========================="
@@ -163,10 +151,6 @@ jobs:
             exit 1
           fi
           printf '%s\n' "${SMIGTECH_CA_PEM}" > smigtech.pem
-
-          curl -fsSL -o mattermost-oidc.tar.gz \
-            "https://github.com/server-camp/mattermost-oidc-plugin/releases/download/${OIDC_PLUGIN_VERSION}/mattermost-oidc-${OIDC_PLUGIN_VERSION#v}.tar.gz"
-          echo "${OIDC_PLUGIN_SHA256#sha256:}  mattermost-oidc.tar.gz" | sha256sum -c -
 
       - name: Build and push
         if: steps.existing.outputs.skip != 'true'
@@ -184,7 +168,6 @@ jobs:
           docker build --platform=linux/arm64 \
             --build-arg MM_PACKAGE="${MM_PACKAGE}" \
             --label org.opencontainers.image.base.digest="${BASE_IMAGE_ARM64_DIGEST}" \
-            --label com.smigz.mattermost-oidc.digest="${OIDC_PLUGIN_SHA256}" \
             -t "${TAG}" .
           docker push "${TAG}"
 

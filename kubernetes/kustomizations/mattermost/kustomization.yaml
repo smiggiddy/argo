@@ -7,4 +7,3 @@ resources:
   - ./mattermost-sso-secret.yaml
   - ./mattermost-cnpg-cluster.yaml
   - ./mattermost-installation.yaml
-  - ./mobile-bridge-service.yaml
