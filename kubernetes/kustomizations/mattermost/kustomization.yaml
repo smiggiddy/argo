@@ -4,6 +4,5 @@ resources:
   - ./mattermost-cnpg-secret.yaml
   - ./mattermost-db-secret.yaml
   - ./mattermost-object-secret.yaml
-  - ./mattermost-sso-secret.yaml
   - ./mattermost-cnpg-cluster.yaml
   - ./mattermost-installation.yaml
