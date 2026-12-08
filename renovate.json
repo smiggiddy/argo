@@ -224,18 +224,6 @@
     },
     {
       "customType": "regex",
-      "description": "Mattermost OIDC plugin bundled into the Mattermost image",
-      "managerFilePatterns": [
-        "/^\\.github/workflows/.+\\.ya?ml$/",
-        "/^argo-workflows/.+\\.ya?ml$/"
-      ],
-      "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*OIDC_PLUGIN_VERSION: \"(?<currentValue>[^\"]+)\"",
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*- name: oidc-plugin-version\\n\\s*value: \"(?<currentValue>[^\"]+)\""
-      ]
-    },
-    {
-      "customType": "regex",
       "description": "Mattermost Team Edition version deployed by the Mattermost operator. Releases are tagged vX.Y.Z, the CR wants X.Y.Z.",
       "managerFilePatterns": [
         "/^kubernetes/kustomizations/mattermost/.+\\.ya?ml$/"
