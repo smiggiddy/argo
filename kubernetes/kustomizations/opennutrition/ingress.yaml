@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: opennutrition
+  annotations:
+    cert-manager.io/cluster-issuer: cluster-ca-issuer
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    external-dns.alpha.kubernetes.io/target: "k3s.lab.smig.tech."
+spec:
+  tls:
+    - hosts:
+        - opennutrition.lab.smig.tech
+      secretName: opennutrition-tls
+  rules:
+    - host: opennutrition.lab.smig.tech
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: opennutrition
+                port:
+                  number: 80

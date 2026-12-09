@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: opengym
+
+resources:
+  - ./deployment.yaml
+  - ./service.yaml
+  - ./pvc-uploads.yaml
+  - ./ingress.yaml
+  - ./job-seed.yaml
+
+configMapGenerator:
+  - name: opennutrition-config
+    envs:
+      - ./config.env
+
+images:
+  - name: ghcr.io/duartesantos8/opennutrition
+    newTag: "0.3.2@sha256:717fd807f37f3f7672cbc8138564cc81a7b9e30d33697f6aa5ec796a6202f2ab"
+  - name: ghcr.io/duartesantos8/opennutrition-tools
+    newTag: "0.3.2@sha256:767a3fc587023b7e72f3e8aca45a61386f5cc061909cb1df59bb9a5df1c714e4"
