@@ -43,6 +43,12 @@
       "groupSlug": "opengym"
     },
     {
+      "description": "opennutrition app and tools are released together: one PR for both",
+      "matchPackageNames": ["ghcr.io/duartesantos8/opennutrition", "ghcr.io/duartesantos8/opennutrition-tools"],
+      "groupName": "opennutrition",
+      "groupSlug": "opennutrition"
+    },
+    {
       "description": "webhook_relay is a small worker: one PR for its non-major npm updates",
       "matchFileNames": ["webhook_relay/**"],
       "matchManagers": ["npm"],
@@ -108,6 +114,8 @@
         "ghcr.io/home-assistant/home-assistant",
         "ghcr.io/duartesantos8/opengym-api",
         "ghcr.io/duartesantos8/opengym-web",
+        "ghcr.io/duartesantos8/opennutrition",
+        "ghcr.io/duartesantos8/opennutrition-tools",
         "valkey/valkey",
         "searxng/searxng",
         "itzcrazykns1337/vane",
