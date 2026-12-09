@@ -7,7 +7,7 @@
     {
       "matchHost": "docker.io",
       "hostType": "docker",
-      "username": "{{ secrets.DOCKER_HUB_USERNAME }}",
+      "username": "smiggiddy",
       "password": "{{ secrets.DOCKER_HUB_TOKEN }}"
     }
   ],
