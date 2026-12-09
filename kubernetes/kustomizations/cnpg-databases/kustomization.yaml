@@ -26,3 +26,4 @@ resources:
   - ./windmill-pg.yaml
   - ./windmill-cnpg-backup.yaml
   - ./windmill-backup-secret.yaml
+  - ./opennutrition-pg.yaml

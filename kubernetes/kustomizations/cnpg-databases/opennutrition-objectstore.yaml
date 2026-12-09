@@ -1,0 +1,22 @@
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: opennutrition-pg
+  namespace: opengym
+spec:
+  configuration:
+    destinationPath: "s3://cnpg-backups"
+    endpointURL: http://garage.garage:3900
+    s3Credentials:
+      accessKeyId:
+        name: opennutrition-backup-credentials
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: opennutrition-backup-credentials
+        key: ACCESS_SECRET_KEY
+      region:
+        key: region
+        name: opennutrition-backup-credentials
+    wal:
+      compression: gzip
+  retentionPolicy: "7d"
