@@ -11,6 +11,7 @@ display:
   platforms:
     mattermost:
       streaming: false
+      gateway_restart_notification: false
 
 streaming:
   enabled: true
@@ -30,7 +31,18 @@ terminal:
   ssh_user: sandbox
 
 platform_toolsets:
-  mattermost: [safe, memory, session_search, todo, clarify, tts, file, code_execution, skills]
+  mattermost:
+    [
+      safe,
+      memory,
+      session_search,
+      todo,
+      clarify,
+      tts,
+      file,
+      code_execution,
+      skills,
+    ]
 
 quick_commands:
   exa:
