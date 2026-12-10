@@ -6,12 +6,15 @@
 # (the nested fallback in from_dict only sees legacy gateway.json). See NOTES.md.
 multiplex_profiles: true
 
+platforms:
+  mattermost:
+    gateway_restart_notification: false
+
 display:
   tool_progress_command: true
   platforms:
     mattermost:
       streaming: false
-      gateway_restart_notification: false
 
 streaming:
   enabled: true
