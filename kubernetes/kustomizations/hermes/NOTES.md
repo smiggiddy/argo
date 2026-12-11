@@ -6,9 +6,10 @@ Operational notes and non-obvious invariants for the `hermes-agent` deployment.
 
 - **Multiplexed profiles:** One gateway process serves `default` (Telegram + loopback `api_server`) and `family` (Mattermost). `multiplex_profiles: true` **must** be top-level in `hermes-config.yaml` (a nested `gateway.multiplex_profiles` is ignored by `load_gateway_config()`).
 - **Direct Kubernetes supervision:** The container bypasses `s6-overlay` and runs `/opt/hermes/bin/hermes gateway run --no-supervise` with `workingDir: /opt/data` and `shareProcessNamespace: true` (the pod `pause` container acts as PID 1 for zombie reaping; note `/usr/bin/tini` in the upstream image is a shim that execs `s6-overlay`'s `/init`).
-  - `startupProbe` / `readinessProbe` / `livenessProbe` check `http://127.0.0.1:8642/health` via `exec` (`curl`).
+  - `startupProbe` / `readinessProbe` / `livenessProbe` check `http://127.0.0.1:8642/health` via `exec` (`curl -A kube-probe` so Fluent Bit's `kube-probe` exclusion drops probe access logs from VictoriaLogs).
   - `ensure-deps` handles `pm.sync_venv` (for `exa` + profile plugin deps), `docker_config_migrate.py`, and `skills_sync.py`.
   - `bootstrap-data` seeds runtime directories and `/opt/data/.no-bundled-skills` (freezes bundled skills).
+  - `logs-default` and `logs-family` are Kubernetes native sidecars (`initContainers` with `restartPolicy: Always`) that run GNU `tail -n 0 -F` on each profile's rotating `agent.log` (reusing `nousresearch/hermes-agent` so rotation follows renames cleanly and each profile gets its own container stream in `kubectl logs` / VictoriaLogs).
 
 ## Credentials (`secret.yaml`)
 

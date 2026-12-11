@@ -192,6 +192,48 @@ spec:
             - name: managed-config
               mountPath: /etc/hermes
               readOnly: true
+        - name: logs-default
+          image: nousresearch/hermes-agent
+          imagePullPolicy: IfNotPresent
+          restartPolicy: Always
+          command: ["/usr/bin/tail", "-n", "0", "-F", "/opt/data/logs/agent.log"]
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /opt/data
+              readOnly: true
+        - name: logs-family
+          image: nousresearch/hermes-agent
+          imagePullPolicy: IfNotPresent
+          restartPolicy: Always
+          command: ["/usr/bin/tail", "-n", "0", "-F", "/opt/data/profiles/family/logs/agent.log"]
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /opt/data
+              readOnly: true
       containers:
         - name: hermes-agent
           image: nousresearch/hermes-agent
@@ -215,19 +257,19 @@ spec:
               name: hermes-agent
           startupProbe:
             exec:
-              command: ["/usr/bin/curl", "-fsS", "--max-time", "3", "http://127.0.0.1:8642/health"]
+              command: ["/usr/bin/curl", "-fsS", "-A", "kube-probe", "--max-time", "3", "http://127.0.0.1:8642/health"]
             periodSeconds: 5
             timeoutSeconds: 5
             failureThreshold: 24
           readinessProbe:
             exec:
-              command: ["/usr/bin/curl", "-fsS", "--max-time", "3", "http://127.0.0.1:8642/health"]
+              command: ["/usr/bin/curl", "-fsS", "-A", "kube-probe", "--max-time", "3", "http://127.0.0.1:8642/health"]
             periodSeconds: 15
             timeoutSeconds: 5
             failureThreshold: 3
           livenessProbe:
             exec:
-              command: ["/usr/bin/curl", "-fsS", "--max-time", "3", "http://127.0.0.1:8642/health"]
+              command: ["/usr/bin/curl", "-fsS", "-A", "kube-probe", "--max-time", "3", "http://127.0.0.1:8642/health"]
             periodSeconds: 30
             timeoutSeconds: 5
             failureThreshold: 3
