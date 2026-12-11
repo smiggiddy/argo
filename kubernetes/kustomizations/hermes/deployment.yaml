@@ -50,7 +50,7 @@ spec:
 
               mkdir -p "${ssh_dir}"
 
-              for dir in audio_cache cron hooks image_cache logs memories pairing sessions skills; do
+              for dir in audio_cache backups cron hooks image_cache logs logs/gateways memories pairing platforms platforms/pairing sessions skills; do
                 create_dir "${dir}" 700
               done
 
@@ -146,6 +146,7 @@ spec:
           args:
             - |
               from pathlib import Path
+              import subprocess, sys
               import pm
               from pm.install import venv_is_current
               extras = ["exa"]
@@ -153,6 +154,16 @@ spec:
                   print("dependencies current")
               else:
                   pm.sync_venv(extras, explicit=True)
+
+              # Mirror the non-root-safe stage2 boot hooks since the main container bypasses s6.
+              if Path("/opt/data/config.yaml").is_file():
+                  r = subprocess.run([sys.executable, "/opt/hermes/scripts/docker_config_migrate.py"])
+                  if r.returncode != 0:
+                      print(f"warning: docker_config_migrate.py exited {r.returncode}", file=sys.stderr)
+              if Path("/opt/hermes/skills").is_dir():
+                  r = subprocess.run([sys.executable, "/opt/hermes/tools/skills_sync.py"])
+                  if r.returncode != 0:
+                      print(f"warning: skills_sync.py exited {r.returncode}", file=sys.stderr)
           envFrom:
             - configMapRef:
                 name: hermes-configmap-1
@@ -182,7 +193,9 @@ spec:
       containers:
         - name: hermes-agent
           image: nousresearch/hermes-agent
-          args: [gateway, run]
+          workingDir: /opt/data
+          command: ["/usr/bin/tini", "--", "/opt/hermes/bin/hermes"]
+          args: [gateway, run, --no-supervise]
           imagePullPolicy: Always
           resources:
             requests:
@@ -198,9 +211,25 @@ spec:
           ports:
             - containerPort: 8642
               name: hermes-agent
+          startupProbe:
+            exec:
+              command: ["/usr/bin/curl", "-fsS", "--max-time", "3", "http://127.0.0.1:8642/health"]
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            exec:
+              command: ["/usr/bin/curl", "-fsS", "--max-time", "3", "http://127.0.0.1:8642/health"]
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command: ["/usr/bin/curl", "-fsS", "--max-time", "3", "http://127.0.0.1:8642/health"]
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
           volumeMounts:
-            - name: run
-              mountPath: /run
             - name: data
               mountPath: /opt/data
             - name: deps
@@ -216,10 +245,6 @@ spec:
               mountPath: /opt/tools
               readOnly: true
       volumes:
-        - name: run
-          emptyDir:
-            medium: Memory
-            sizeLimit: 64Mi
         - name: data
           persistentVolumeClaim:
             claimName: hermes
