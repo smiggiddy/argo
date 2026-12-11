@@ -19,6 +19,7 @@ spec:
       labels:
         app: hermes-agent
     spec:
+      automountServiceAccountToken: false
       shareProcessNamespace: true
       securityContext:
         fsGroup: 10000
@@ -197,7 +198,7 @@ spec:
           workingDir: /opt/data
           command: ["/opt/hermes/bin/hermes"]
           args: [gateway, run, --no-supervise]
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           resources:
             requests:
               cpu: 1
