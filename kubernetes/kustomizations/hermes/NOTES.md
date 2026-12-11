@@ -35,11 +35,13 @@ mounted into the `/etc/hermes` projected volume:
 - `/sethome` still writes to the PVC `.env`, but the OpenBao value overrides
   it on the next restart. Change home channels in OpenBao.
 
-## Direct Kubernetes supervision (`tini` + `--no-supervise`, 2026-12-11)
+## Direct Kubernetes supervision (`--no-supervise`, 2026-12-11)
 
 The main container bypasses `s6-overlay` and runs
-`/usr/bin/tini -- /opt/hermes/bin/hermes gateway run --no-supervise` directly
-with `workingDir: /opt/data`:
+`/opt/hermes/bin/hermes gateway run --no-supervise` directly with
+`workingDir: /opt/data` and `shareProcessNamespace: true` (so the pod's `pause`
+container acts as PID 1 for zombie reaping; note that `/usr/bin/tini` in the
+upstream image is a shim that execs `s6-overlay`'s `/init`):
 
 - Kubernetes handles process supervision, crash restarts, `SIGTERM` teardown,
   and stdout/stderr logging (`kubectl logs`).

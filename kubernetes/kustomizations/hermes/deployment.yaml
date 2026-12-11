@@ -19,6 +19,7 @@ spec:
       labels:
         app: hermes-agent
     spec:
+      shareProcessNamespace: true
       securityContext:
         fsGroup: 10000
         runAsUser: 10000
@@ -194,7 +195,7 @@ spec:
         - name: hermes-agent
           image: nousresearch/hermes-agent
           workingDir: /opt/data
-          command: ["/usr/bin/tini", "--", "/opt/hermes/bin/hermes"]
+          command: ["/opt/hermes/bin/hermes"]
           args: [gateway, run, --no-supervise]
           imagePullPolicy: Always
           resources:
