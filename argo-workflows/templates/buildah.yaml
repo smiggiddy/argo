@@ -42,7 +42,7 @@ spec:
               depth: 1
       initContainers:
         - name: qemu-setup
-          image: tonistiigi/binfmt
+          image: tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
           command: ["/usr/bin/binfmt", "--install", "amd64"]
           securityContext:
             privileged: true
