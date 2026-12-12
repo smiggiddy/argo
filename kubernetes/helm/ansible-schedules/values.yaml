@@ -6,4 +6,4 @@ schedules:
   install-gvisor:
     schedule: "0 6 * * 5"
     playbook: gvisor.yml
-    extraArgs: "-e gvisor_version=20261130.0"
+    extraArgs: "-e gvisor_version=20261207.4"
