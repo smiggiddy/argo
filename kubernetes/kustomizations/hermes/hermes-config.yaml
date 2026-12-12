@@ -113,3 +113,10 @@ auxiliary:
     provider: "custom"
     base_url: "http://smig-inference.lab.smig.tech:8080/v1"
     model: "qwen3-8b"
+  title_generation:
+    provider: "custom"
+    base_url: "http://smig-inference.lab.smig.tech:8080/v1"
+    model: "qwen3-8b"
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: false
