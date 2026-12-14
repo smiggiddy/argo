@@ -50,6 +50,16 @@ windmill:
     - name: native
       privileged: false
       replicas: 1
+      automountServiceAccountToken: false
+      podSecurityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+      containerSecurityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
       resources:
         requests:
           cpu: 100m
