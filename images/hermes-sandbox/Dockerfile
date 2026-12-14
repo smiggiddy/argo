@@ -1,4 +1,4 @@
-FROM python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+FROM python:3.15-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl file git jq openssh-server procps ripgrep \
