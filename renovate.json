@@ -1,7 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:best-practices", ":dependencyDashboard"],
-  "prConcurrentLimit": 10,
+  "extends": ["config:best-practices", ":dependencyDashboard", ":disableRateLimiting"],
   "hostRules": [
     { "concurrentRequestLimit": 5 },
     {
@@ -27,11 +26,19 @@
       "description": "Keep hermes-agent out of the all-digest group so its diff is reviewable on its own",
       "matchPackageNames": ["nousresearch/hermes-agent"],
       "groupName": "hermes-agent",
-      "groupSlug": "hermes-agent"
+      "groupSlug": "hermes-agent",
+      "sourceUrl": "https://github.com/NousResearch/hermes-agent"
     },
     {
       "description": "New sandbox images restart the Hermes sandboxes: one PR for both, never automerge",
       "matchPackageNames": ["ghcr.io/smiggiddy/hermes-sandbox"],
+      "groupName": "hermes-sandbox",
+      "groupSlug": "hermes-sandbox",
+      "automerge": false
+    },
+    {
+      "description": "Sandbox image build inputs (base image, pip requirements) join the same hermes-sandbox PR",
+      "matchFileNames": ["images/hermes-sandbox/**"],
       "groupName": "hermes-sandbox",
       "groupSlug": "hermes-sandbox",
       "automerge": false
