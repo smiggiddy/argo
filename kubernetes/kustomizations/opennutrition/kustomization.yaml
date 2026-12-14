@@ -17,6 +17,6 @@ configMapGenerator:
 
 images:
   - name: ghcr.io/duartesantos8/opennutrition
-    newTag: "0.3.2@sha256:717fd807f37f3f7672cbc8138564cc81a7b9e30d33697f6aa5ec796a6202f2ab"
+    newTag: "0.3.3@sha256:1dc9eb3f8ba040313eb82fbb226d82310aa5e8dba029e44f8262b1f62277f03c"
   - name: ghcr.io/duartesantos8/opennutrition-tools
-    newTag: "0.3.2@sha256:767a3fc587023b7e72f3e8aca45a61386f5cc061909cb1df59bb9a5df1c714e4"
+    newTag: "0.3.3@sha256:cb021ec5e94263da3983a2cfc1ab007990cfbd9e5e62d79e58e881ecda566fd4"
