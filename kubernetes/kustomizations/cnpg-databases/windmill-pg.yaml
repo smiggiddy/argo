@@ -44,6 +44,19 @@ spec:
         - GRANT windmill_user TO windmill;
         - GRANT windmill_admin TO windmill;
 
+  managed:
+    roles:
+      - name: windmill
+        ensure: present
+        login: true
+        createrole: true
+        createdb: true
+        inRoles:
+          - windmill_user
+          - windmill_admin
+        passwordSecret:
+          name: windmill-pg-app
+
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       enabled: true

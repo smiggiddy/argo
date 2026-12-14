@@ -38,9 +38,8 @@ windmill:
   workerGroups:
     - name: default
       replicas: 2
-      extraEnv:
-        - name: FAVOR_UNSHARE_PID
-          value: "true"
+      isolationSecurity: userNamespaces
+      jobIsolation: unshare
       resources:
         requests:
           cpu: 250m
