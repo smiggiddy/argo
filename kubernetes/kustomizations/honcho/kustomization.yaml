@@ -7,7 +7,7 @@ resources:
   - ./ingress.yaml
 images:
   - name: ghcr.io/plastic-labs/honcho
-    newTag: v3.8.0@sha256:4ceff9c31676929e13bd88b880b5244c7d396e52b08a39147bc427126340d609
+    newTag: v3.8.1@sha256:bf22a68edd1428682bdcebbcbca809c24bef50810722c6d315b9a2ab5be799d8
 configMapGenerator:
   - name: honcho-config
     envs:
