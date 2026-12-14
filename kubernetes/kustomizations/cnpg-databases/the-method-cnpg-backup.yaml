@@ -27,7 +27,7 @@ metadata:
   name: the-method-pg
   namespace: smigz
 spec:
-  schedule: "0 0 * * *"
+  schedule: "0 0 0 * * *"
   backupOwnerReference: self
   cluster:
     name: the-method-pg

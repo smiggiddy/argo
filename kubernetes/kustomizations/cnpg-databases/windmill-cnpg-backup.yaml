@@ -27,7 +27,7 @@ metadata:
   name: db-backup
   namespace: windmill
 spec:
-  schedule: "0 0 7 * * 5"
+  schedule: "0 0 3 * * *"
   backupOwnerReference: self
   cluster:
     name: windmill-pg

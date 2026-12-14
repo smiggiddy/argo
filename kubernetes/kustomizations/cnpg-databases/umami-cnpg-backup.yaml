@@ -27,7 +27,7 @@ metadata:
   name: db-backup
   namespace: umami
 spec:
-  schedule: "0 0 7 * * 5"
+  schedule: "0 0 2 * * *"
   backupOwnerReference: self
   cluster:
     name: umami-pg

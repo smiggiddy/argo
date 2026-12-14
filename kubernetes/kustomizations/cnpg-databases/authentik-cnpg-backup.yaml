@@ -27,7 +27,7 @@ metadata:
   name: authentik-pg
   namespace: authentik
 spec:
-  schedule: "0 0 * * *"
+  schedule: "0 0 */12 * * *"
   backupOwnerReference: self
   cluster:
     name: authentik-pg

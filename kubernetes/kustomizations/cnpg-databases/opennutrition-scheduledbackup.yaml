@@ -4,7 +4,7 @@ metadata:
   name: opennutrition-pg
   namespace: opengym
 spec:
-  schedule: "0 0 7 * * 5"
+  schedule: "0 20 1 * * *"
   backupOwnerReference: self
   cluster:
     name: opennutrition-pg

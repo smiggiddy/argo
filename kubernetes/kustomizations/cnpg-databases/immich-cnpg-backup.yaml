@@ -27,7 +27,7 @@ metadata:
   name: db-backup
   namespace: immich
 spec:
-  schedule: "0 0 7 * * 5"
+  schedule: "0 0 1 * * *"
   backupOwnerReference: self
   cluster:
     name: immich-pg
