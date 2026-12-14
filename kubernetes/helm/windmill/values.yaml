@@ -40,6 +40,7 @@ windmill:
       replicas: 2
       isolationSecurity: userNamespaces
       jobIsolation: unshare
+      automountServiceAccountToken: false
       resources:
         requests:
           cpu: 250m
