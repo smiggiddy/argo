@@ -33,7 +33,7 @@ env:
   MM_VERSION: "v12.1.1"
   # renovate: datasource=docker depName=ubuntu
   BASE_IMAGE_TAG: "26.04"
-  BASE_IMAGE_ARM64_DIGEST: "sha256:f144425ff09be612d6d9ad965196e9cdc23dae1f42110a8a11a3e9a8198759f7"
+  BASE_IMAGE_ARM64_DIGEST: "sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd"
 
 jobs:
   build:
