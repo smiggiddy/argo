@@ -151,7 +151,7 @@ spec:
               import subprocess, sys
               import pm
               from pm.install import venv_is_current
-              extras = ["exa"]
+              extras = ["exa", "parallel-web"]
               if venv_is_current(extras=extras, project_root=Path("/opt/hermes")):
                   print("dependencies current")
               else:
