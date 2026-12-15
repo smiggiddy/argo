@@ -39,7 +39,7 @@ Terminal, file, and Python tools execute over SSH in a dedicated sandbox pod per
 
 - **Honcho memory provider stays per-profile:** Keep `memory.provider: honcho` in each profile's PVC `config.yaml` rather than managed `hermes-config.yaml`. Upstream `pm/plugins_state.py` only reads `<home>/config.yaml` during dependency discovery (NousResearch/hermes-agent#161959), so a managed-only setting causes `ensure-deps` to build a venv without `honcho-ai`.
 - **Auxiliary model overrides:** `auxiliary.<task>.base_url` requires `provider: "custom"` (or `api_key`); a bare `base_url` + `model` falls through to the main provider.
-- **Model picker rows:** `/model` discovers providers from env vars and `providers:` blocks (`LM_API_KEY` + `LM_BASE_URL` for LM Studio; `providers:` entries for custom endpoints; `OLLAMA_API_KEY=none` in `secret.yaml` enables the Ollama Cloud row).
+- **Model picker rows:** `/model` discovers providers from env vars and `providers:` blocks (`providers:` entries for custom endpoints, including `smig-mbp` for the llama-server on smig-mbp-llm; `OLLAMA_API_KEY=none` in `secret.yaml` enables the Ollama Cloud row).
 - **Platform keys:** `platforms.mattermost.gateway_restart_notification: false` must be under top-level `platforms:`, not `display.platforms:`.
 
 ## PVC wipe / new-profile checklist

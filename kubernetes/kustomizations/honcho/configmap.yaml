@@ -3,7 +3,7 @@ DREAM_HISTORY_RETENTION_DAYS=30
 AUTH_USE_AUTH=false
 CACHE_ENABLED=true
 CACHE_URL=redis://honcho-redis:6379/0?suppress=true
-# LM Studio ignores the key but the openai client requires it to be non-empty
+# llama-server on smig-mbp-llm has no API key, but the openai client requires a non-empty one
 LLM_OPENAI_API_KEY=lm-studio
 EMBEDDING_VECTOR_DIMENSIONS=768
 EMBEDDING_MAX_INPUT_TOKENS=2048
