@@ -22,6 +22,7 @@ All credentials come from OpenBao via two ExternalSecrets mounted under `/etc/he
 | `/etc/hermes/profiles/family.env` | `hermes-profile-secrets` | `family` profile's `secrets.command` helper |
 
 - Keep platform tokens and `API_SERVER_KEY` per-profile (never in `hermes-managed-env`). `API_SERVER_KEY` lives only in `default.env`, so `/p/family/...` fails closed on the API server.
+- Exception: the Webapp basic-auth keys (`HERMES_DASHBOARD_BASIC_AUTH_*`) live in `hermes-managed-env` because the Webapp sign-in is gateway-wide, not per-profile. Anyone signed in can switch between `default` and `family`.
 - OpenBao overrides the PVC `.env` on startup. To rotate or add a key (including home channels), use `bao kv patch` (never `put`), then restart the pod or wait for the hourly refresh.
 
 ## Sandboxes (`sandbox-*.yaml`)

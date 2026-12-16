@@ -133,3 +133,13 @@ auxiliary:
     extra_body:
       chat_template_kwargs:
         enable_thinking: false
+
+webapp:
+  enabled: true
+  host: 0.0.0.0
+  port: 9120
+  public_url: https://hermes.lab.smig.tech
+
+dashboard:
+  trusted_proxies:
+    - 10.42.0.0/16
