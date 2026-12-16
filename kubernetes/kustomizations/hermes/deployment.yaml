@@ -148,7 +148,7 @@ spec:
           args:
             - |
               from pathlib import Path
-              import subprocess, sys
+              import json, re, subprocess, sys
               import pm
               from pm.install import venv_is_current
               extras = ["exa", "parallel-web"]
@@ -166,6 +166,43 @@ spec:
                   r = subprocess.run([sys.executable, "/opt/hermes/tools/skills_sync.py"])
                   if r.returncode != 0:
                       print(f"warning: skills_sync.py exited {r.returncode}", file=sys.stderr)
+
+              plugins = {"default": ["hermes-mobile-app-connector", "honcho"], "family": ["honcho"]}
+              declined = []
+
+              def hermes(profile, *args, **kw):
+                  cmd = ["/opt/hermes/bin/hermes"] + (["-p", profile] if profile != "default" else []) + list(args)
+                  return subprocess.run(cmd, stdin=subprocess.DEVNULL, text=True, **kw)
+
+              for profile, names in plugins.items():
+                  if not names:
+                      continue
+                  r = hermes(profile, "plugins", "list", "--json", capture_output=True)
+                  try:
+                      installed = {p["name"] for p in json.loads(r.stdout)}
+                  except (ValueError, KeyError, TypeError):
+                      print(f"warning: {profile}: could not list plugins (exit {r.returncode})", file=sys.stderr)
+                      continue
+                  for name in names:
+                      if name in installed:
+                          continue
+                      try:
+                          rc = hermes(profile, "plugins", "install", name, "--yes-deps", "--enable", timeout=900).returncode
+                      except subprocess.TimeoutExpired:
+                          rc = "timeout"
+                      if rc != 0:
+                          print(f"warning: {profile}: install {name} failed ({rc})", file=sys.stderr)
+
+              decided = {n for names in plugins.values() for n in names} | set(declined)
+              for entry in sorted(Path("/opt/hermes/plugin-catalog").glob("*.yaml")):
+                  text = entry.read_text()
+                  if not re.search(r"(?m)^default:\s*true\s*$", text):
+                      continue
+                  m = re.search(r"(?m)^name:\s*(\S+)", text)
+                  name = m.group(1) if m else entry.stem
+                  if name not in decided:
+                      v = re.search(r"(?m)^version:\s*\"?([^\"\s]+)", text)
+                      print(f"UNDECIDED default plugin: {name} {v.group(1) if v else ''}".rstrip(), file=sys.stderr)
           envFrom:
             - configMapRef:
                 name: hermes-configmap-1

@@ -8,6 +8,8 @@ Operational notes and non-obvious invariants for the `hermes-agent` deployment.
 - **Direct Kubernetes supervision:** The container bypasses `s6-overlay` and runs `/opt/hermes/bin/hermes gateway run --no-supervise` with `workingDir: /opt/data` and `shareProcessNamespace: true` (the pod `pause` container acts as PID 1 for zombie reaping; note `/usr/bin/tini` in the upstream image is a shim that execs `s6-overlay`'s `/init`).
   - `startupProbe` / `readinessProbe` / `livenessProbe` check `http://127.0.0.1:8642/health` via `exec` (`curl -A kube-probe` so Fluent Bit's `kube-probe` exclusion drops probe access logs from VictoriaLogs).
   - `ensure-deps` handles `pm.sync_venv` (for `exa` + profile plugin deps), `docker_config_migrate.py`, and `skills_sync.py`.
+  - `ensure-deps` also installs any missing plugin from its `plugins` list (per profile, at the live catalog pin) and logs `UNDECIDED default plugin: <name> <version>` for each `default: true` entry in the image's `plugin-catalog/` that is in neither `plugins` nor `declined`. Add the name to one list to decide.
+  - `plugins.auto_apply: true`: the gateway applies code-only plugin updates (gateway start + every 24h). Updates that add or change Python dependencies are held; run `hermes [-p family] plugins update <name>` and restart.
   - `bootstrap-data` seeds runtime directories and `/opt/data/.no-bundled-skills` (freezes bundled skills).
   - `logs-default` and `logs-family` are Kubernetes native sidecars (`initContainers` with `restartPolicy: Always`) that run GNU `tail -n 0 -F` on each profile's rotating `agent.log` (reusing `nousresearch/hermes-agent` so rotation follows renames cleanly and each profile gets its own container stream in `kubectl logs` / VictoriaLogs).
 
@@ -63,8 +65,7 @@ These per-profile settings live on the PVC (`config.yaml`) because `/etc/hermes/
    hermes [-p family] config set terminal.ssh_host <sandbox-service>
    hermes [-p family] config set terminal.ssh_key /etc/hermes/profiles/<profile>_ssh_key
    ```
-5. Enable Honcho memory per profile:
+5. Enable Honcho memory per profile (`ensure-deps` installs the plugin):
    ```bash
    hermes [-p family] config set memory.provider honcho
-   hermes [-p family] plugins install honcho --yes-deps --enable
    ```

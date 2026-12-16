@@ -29,7 +29,7 @@ sessions:
   auto_prune: true
 
 plugins:
-  auto_apply: false
+  auto_apply: true
 
 terminal:
   backend: ssh
