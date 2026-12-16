@@ -31,7 +31,7 @@ spec:
         # (c) Gym visual and are fetched from upstream, not redistributed here; see
         # the project's NOTICE.md. Skipped once the volume has content.
         - name: media-download
-          image: alpine/git:v2.54.0@sha256:6a1fdb962814ca11508ca8d1bab94375b5b7ac4e4a9a40981c29fc32c02f095d
+          image: alpine/git:v2.56.1@sha256:af4922c521d27bb75cb34e3c88c763134fec1d454a8e1f857a17558f5ea52fb1
           command: ["/bin/sh", "-c"]
           args:
             - |
