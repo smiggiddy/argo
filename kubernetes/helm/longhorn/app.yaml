@@ -10,4 +10,4 @@ chart:
   repo: https://charts.longhorn.io
   name: longhorn
   # renovate: datasource=helm depName=longhorn registryUrl=https://charts.longhorn.io
-  version: 1.13.0
+  version: 1.13.1
