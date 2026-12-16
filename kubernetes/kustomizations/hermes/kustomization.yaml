@@ -2,6 +2,7 @@ resources:
   - ./deployment.yaml
   - ./pvc.yaml
   - ./service.yaml
+  - ./ingress.yaml
   - ./secret.yaml
   - ./secret-bootstrap.yaml
   - ./sandbox-runtime-class.yaml
