@@ -4,7 +4,7 @@
 
 - One gateway process serves every profile. `multiplex_profiles: true` must stay top-level in `hermes-config.yaml`.
 - `hermes-config.yaml` overrides every profile, so only put settings there that all profiles share.
-- `profile-local.yaml` (`default`, `family`) and `profile-smigz.yaml` hold per-profile settings. `ensure-deps` merges them into each profile's `config.yaml` at startup; removing a key from the file does not remove it from the profile.
+- `profile-local.json` (`default`, `family`) and `profile-smigz.json` hold per-profile settings. `ensure-deps` applies changes to each profile's `config.yaml` at startup.
 - The container bypasses `s6-overlay`, so `scripts/ensure-deps.py` runs the upstream boot hooks.
 - `ensure-deps` installs missing plugins from its `plugins` list and logs `UNDECIDED default plugin` for new upstream defaults. Add those to `plugins` or `declined`.
 - Plugin updates that change Python dependencies are held. Run `hermes [-p <profile>] plugins update <name>` and restart.
@@ -33,7 +33,7 @@
 
 ## After a PVC wipe
 
-`smigz` is created and configured from git, except Honcho: run `hermes -p smigz memory setup honcho` and give it its own workspace.
+`smigz` is created and configured from git, except Honcho: run `hermes -p smigz plugins install honcho` and `hermes -p smigz memory setup honcho`, and give it its own workspace.
 
 For `default` and `family`:
 
