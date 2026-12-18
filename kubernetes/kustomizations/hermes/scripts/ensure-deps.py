@@ -21,7 +21,7 @@ if Path("/opt/hermes/skills").is_dir():
     if r.returncode != 0:
         print(f"warning: skills_sync.py exited {r.returncode}", file=sys.stderr)
 
-plugins = {"default": ["hermes-mobile-app-connector", "honcho"], "family": ["honcho"], "smigz": ["hermes-mobile-app-connector"]}
+plugins = {"default": ["hermes-mobile-app-connector", "honcho"], "family": ["honcho"], "smigz": ["hermes-mobile-app-connector", "honcho"]}
 declined = []
 
 def hermes(profile, *args, **kw):
