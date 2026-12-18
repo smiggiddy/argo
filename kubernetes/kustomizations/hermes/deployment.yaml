@@ -246,14 +246,14 @@ spec:
                     - key: config.yaml
                       path: config.yaml
                       mode: 0444
-                    - key: default.yaml
-                      path: profiles/default.yaml
+                    - key: default.json
+                      path: profiles/default.json
                       mode: 0444
-                    - key: family.yaml
-                      path: profiles/family.yaml
+                    - key: family.json
+                      path: profiles/family.json
                       mode: 0444
-                    - key: smigz.yaml
-                      path: profiles/smigz.yaml
+                    - key: smigz.json
+                      path: profiles/smigz.json
                       mode: 0444
               - secret:
                   name: hermes-managed-env

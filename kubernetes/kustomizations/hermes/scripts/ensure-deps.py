@@ -1,6 +1,5 @@
 from pathlib import Path
-import json, os, re, shutil, subprocess, sys
-import yaml
+import json, re, subprocess, sys
 
 sys.path.insert(0, "/opt/hermes")
 import pm
@@ -21,17 +20,17 @@ if Path("/opt/hermes/skills").is_dir():
     if r.returncode != 0:
         print(f"warning: skills_sync.py exited {r.returncode}", file=sys.stderr)
 
-plugins = {"default": ["hermes-mobile-app-connector", "honcho"], "family": ["honcho"], "smigz": ["hermes-mobile-app-connector", "honcho"]}
+plugins = {"default": ["hermes-mobile-app-connector", "honcho"], "family": ["honcho"], "smigz": ["hermes-mobile-app-connector"]}
 declined = []
 
 def hermes(profile, *args, **kw):
     cmd = ["/opt/hermes/bin/hermes"] + (["-p", profile] if profile != "default" else []) + list(args)
     return subprocess.run(cmd, stdin=subprocess.DEVNULL, text=True, **kw)
 
-def merge(base, overlay):
-    if not (isinstance(base, dict) and isinstance(overlay, dict)):
-        return overlay
-    return {**base, **{k: merge(base.get(k), v) for k, v in overlay.items()}}
+def leaves(node, path=()):
+    if isinstance(node, dict):
+        return {k: v for key, child in node.items() for k, v in leaves(child, (*path, key)).items()}
+    return {".".join(path): node if isinstance(node, str) else json.dumps(node)}
 
 if not Path("/opt/data/profiles/smigz").is_dir():
     hermes("default", "profile", "create", "smigz", "--no-alias", "--no-skills")
@@ -41,18 +40,17 @@ for profile in plugins:
     if not home.is_dir():
         print(f"warning: {profile}: profile missing, config not applied", file=sys.stderr)
         continue
-    config = home / "config.yaml"
-    current = (yaml.safe_load(config.read_text()) or {}) if config.is_file() else {}
-    wanted = merge(current, yaml.safe_load(Path(f"/etc/hermes/profiles/{profile}.yaml").read_text()))
-    if wanted == current:
-        continue
-    tmp = config.with_name("config.yaml.tmp")
-    tmp.write_text(yaml.safe_dump(wanted, sort_keys=False, allow_unicode=True))
-    tmp.chmod(0o600)
-    if config.is_file():
-        shutil.copymode(config, tmp)
-    os.replace(tmp, config)
-    print(f"{profile}: profile config applied")
+    wanted = leaves(json.loads(Path(f"/etc/hermes/profiles/{profile}.json").read_text()))
+    state = home / ".applied-profile-config.json"
+    applied = json.loads(state.read_text()) if state.is_file() else {}
+    changes = [("unset", key) for key in applied if key not in wanted]
+    changes += [("set", key, value) for key, value in wanted.items() if applied.get(key) != value]
+    failed = [c[1] for c in changes if hermes(profile, "config", *c, stdout=subprocess.DEVNULL).returncode != 0]
+    if failed:
+        print(f"warning: {profile}: config not applied: {', '.join(failed)}", file=sys.stderr)
+    elif changes:
+        state.write_text(json.dumps(wanted, indent=2))
+        print(f"{profile}: profile config applied")
 
 for profile, names in plugins.items():
     if not names:

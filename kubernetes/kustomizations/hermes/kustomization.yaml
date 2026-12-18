@@ -24,9 +24,9 @@ configMapGenerator:
   - name: hermes-config-file
     files:
       - config.yaml=./hermes-config.yaml
-      - default.yaml=./profile-local.yaml
-      - family.yaml=./profile-local.yaml
-      - smigz.yaml=./profile-smigz.yaml
+      - default.json=./profile-local.json
+      - family.json=./profile-local.json
+      - smigz.json=./profile-smigz.json
   - name: hermes-scripts
     files:
       - ./scripts/bootstrap-data.sh
