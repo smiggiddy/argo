@@ -1,0 +1,28 @@
+model:
+  default: "qwen/qwen4-35b-a3b"
+  # default: "qwen/qwen3.6-27b"
+  provider: "smig-mbp"
+  base_url: "http://smig-mbp-llm.lab.smig.tech:1234/v1"
+  context_length: 131072
+  aliases:
+    gemma: "smig-mbp/google/gemma-4-e4b"
+    qwen-small: "qwen-small/qwen3-8b"
+    qwen-big: "smig-mbp/qwen/qwen4-35b-a3b"
+    or: "openrouter/anthropic/claude-sonnet-4.6"
+
+auxiliary:
+  compression:
+    provider: "openai"
+    model: "gpt-6-luna"
+    api_key: "${OPENAI_API_KEY}"
+  web_extract:
+    provider: "custom"
+    base_url: "http://smig-inference.lab.smig.tech:8080/v1"
+    model: "qwen3-8b"
+  title_generation:
+    provider: "custom"
+    base_url: "http://smig-inference.lab.smig.tech:8080/v1"
+    model: "qwen3-8b"
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: false

@@ -1,0 +1,37 @@
+model:
+  provider: opencode-go
+  default: kimi-k3.1-pro
+
+auxiliary:
+  compression:
+    provider: opencode-go
+    model: mimo-v2.6-pro
+  web_extract:
+    provider: opencode-go
+    model: glm-5.3-flash
+  title_generation:
+    provider: opencode-go
+    model: glm-5.3-flash
+
+delegation:
+  provider: opencode-go
+  model: glm-5.3
+
+web:
+  search_backend: searxng
+
+terminal:
+  ssh_host: hermes-sandbox-smigz
+  ssh_key: /etc/hermes/profiles/smigz_ssh_key
+
+platforms:
+  telegram:
+    enabled: false
+  mattermost:
+    enabled: false
+
+secrets:
+  command:
+    enabled: true
+    command: cat /etc/hermes/profiles/smigz.env
+    override_existing: true

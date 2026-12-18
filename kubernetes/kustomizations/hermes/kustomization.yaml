@@ -6,22 +6,12 @@ resources:
   - ./secret.yaml
   - ./secret-bootstrap.yaml
   - ./sandbox-runtime-class.yaml
-  - ./sandbox-deployment.yaml
-  - ./sandbox-pvc.yaml
-  - ./sandbox-service.yaml
-  - ./sandbox-netpol.yaml
-  - ./sandbox-server-secret.yaml
-  - ./sandbox-client-secret.yaml
   - ./sandbox-ssh-serviceaccount.yaml
   - ./sandbox-ssh-ca.yaml
-  - ./sandbox-default-ssh-cert.yaml
-  - ./sandbox-family-ssh-cert.yaml
-  - ./sandbox-default-deployment.yaml
-  - ./sandbox-default-pvc.yaml
-  - ./sandbox-default-service.yaml
-  - ./sandbox-default-netpol.yaml
-  - ./sandbox-default-server-secret.yaml
-  - ./sandbox-default-client-secret.yaml
+  - ./sandbox-default.yaml
+  - ./sandbox-family.yaml
+  - ./sandbox-smigz.yaml
+  - ./profile-smigz-secret.yaml
 
 images:
   - name: nousresearch/hermes-agent
@@ -34,3 +24,11 @@ configMapGenerator:
   - name: hermes-config-file
     files:
       - config.yaml=./hermes-config.yaml
+      - default.yaml=./profile-local.yaml
+      - family.yaml=./profile-local.yaml
+      - smigz.yaml=./profile-smigz.yaml
+  - name: hermes-scripts
+    files:
+      - ./scripts/bootstrap-data.sh
+      - ./scripts/prune-generations.py
+      - ./scripts/ensure-deps.py
