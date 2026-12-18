@@ -29,6 +29,6 @@ configMapGenerator:
       - smigz.yaml=./profile-smigz.yaml
   - name: hermes-scripts
     files:
-      - ./bootstrap-data.sh
-      - ./prune-generations.py
-      - ./ensure-deps.py
+      - ./scripts/bootstrap-data.sh
+      - ./scripts/prune-generations.py
+      - ./scripts/ensure-deps.py
