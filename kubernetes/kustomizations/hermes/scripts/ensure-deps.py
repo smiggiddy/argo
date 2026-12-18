@@ -27,11 +27,6 @@ def hermes(profile, *args, **kw):
     cmd = ["/opt/hermes/bin/hermes"] + (["-p", profile] if profile != "default" else []) + list(args)
     return subprocess.run(cmd, stdin=subprocess.DEVNULL, text=True, **kw)
 
-def leaves(node, path=()):
-    if isinstance(node, dict):
-        return {k: v for key, child in node.items() for k, v in leaves(child, (*path, key)).items()}
-    return {".".join(path): node if isinstance(node, str) else json.dumps(node)}
-
 if not Path("/opt/data/profiles/smigz").is_dir():
     hermes("default", "profile", "create", "smigz", "--no-alias", "--no-skills")
 
@@ -40,17 +35,22 @@ for profile in plugins:
     if not home.is_dir():
         print(f"warning: {profile}: profile missing, config not applied", file=sys.stderr)
         continue
-    wanted = leaves(json.loads(Path(f"/etc/hermes/profiles/{profile}.json").read_text()))
-    state = home / ".applied-profile-config.json"
+    wanted = json.loads(Path(f"/etc/hermes/profiles/{profile}.json").read_text())
+    state = home / ".applied-profile-sections.json"
     applied = json.loads(state.read_text()) if state.is_file() else {}
-    changes = [("unset", key) for key in applied if key not in wanted]
-    changes += [("set", key, value) for key, value in wanted.items() if applied.get(key) != value]
-    failed = [c[1] for c in changes if hermes(profile, "config", *c, stdout=subprocess.DEVNULL).returncode != 0]
-    if failed:
-        print(f"warning: {profile}: config not applied: {', '.join(failed)}", file=sys.stderr)
-    elif changes:
+    changes = [("unset", section) for section in applied if section not in wanted]
+    changes += [("set", "--force", section, json.dumps(value)) for section, value in wanted.items() if applied.get(section) != value]
+    print(f"{profile}: {len(changes)} config sections to apply", flush=True)
+    failed = False
+    for change in changes:
+        section = change[1] if change[0] == "unset" else change[2]
+        r = hermes(profile, "config", *change, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        print(f"{profile}: {change[0]} {section}: {'ok' if r.returncode == 0 else 'FAILED'}", flush=True)
+        if r.returncode != 0:
+            failed = True
+            print(r.stdout, file=sys.stderr, flush=True)
+    if changes and not failed:
         state.write_text(json.dumps(wanted, indent=2))
-        print(f"{profile}: profile config applied")
 
 for profile, names in plugins.items():
     if not names:
