@@ -24,7 +24,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/immich-app/immich-server
-          tag: v3.4.2@sha256:fc880c1bf665b4aab1e74c15e56ab871225989cd546536e6b77e771869af06bd
+          tag: v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0
     strategy: Recreate
 immich:
   persistence:
@@ -48,7 +48,7 @@ machine-learning:
             MACHINE_LEARNING_RKNN_THREADS: 2
           image:
             repository: ghcr.io/immich-app/immich-machine-learning
-            tag: v3.4.2-armnn@sha256:7bb3a8072f9943b4611ffbc9aa9cf939c55a7ad100740e101b3563f074e15193
+            tag: v4.0.0-armnn@sha256:1370dc32baee732cd57c90f317eaad339c8b8c89990e8a005b88ed82f0f8a0fc
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
