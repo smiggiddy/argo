@@ -29,64 +29,7 @@ spec:
       initContainers:
         - name: bootstrap-data
           image: busybox:1.38@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
-          command:
-            - sh
-            - -ec
-            - |
-              uid=10000
-              gid=10000
-              data_dir=/opt/data
-              ssh_dir="${data_dir}/.ssh"
-              key_file="${ssh_dir}/hermes_ed25519"
-              tmp_key="${key_file}.tmp"
-
-              create_dir() {
-                path="${data_dir}/$1"
-                mode="$2"
-                if [ ! -d "${path}" ]; then
-                  mkdir -p "${path}"
-                  chmod "${mode}" "${path}"
-                fi
-                chown "${uid}:${gid}" "${path}"
-              }
-
-              mkdir -p "${ssh_dir}"
-
-              for dir in audio_cache backups cron hooks image_cache logs logs/gateways memories pairing platforms platforms/pairing sessions skills; do
-                create_dir "${dir}" 700
-              done
-
-              for dir in bin cache home plans sandboxes skins workspace; do
-                create_dir "${dir}" 2775
-              done
-
-              cat /bootstrap-secrets/ssh_private_key > "${tmp_key}"
-              test -s "${tmp_key}"
-
-              if ! cmp -s "${tmp_key}" "${key_file}"; then
-                mv "${tmp_key}" "${key_file}"
-              else
-                rm "${tmp_key}"
-              fi
-
-              for dir in installs uv-cache; do
-                mkdir -p "/deps/${dir}"
-                chown "${uid}:${gid}" "/deps/${dir}"
-              done
-
-              for dir in installs cache/uv; do
-                mkdir -p "${data_dir}/${dir}"
-                find "${data_dir}/${dir}" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-              done
-
-              chmod 700 "${ssh_dir}"
-              chmod 600 "${key_file}"
-              chown -R "${uid}:${gid}" "${ssh_dir}"
-
-              # freeze the bundled-skill set: presence of this marker disables
-              # hermes' skills seeding sync (trimmed skills stay trimmed)
-              touch "${data_dir}/.no-bundled-skills"
-              chown "${uid}:${gid}" "${data_dir}/.no-bundled-skills"
+          command: ["sh", "-e", "/scripts/bootstrap-data.sh"]
           resources:
             requests:
               cpu: 25m
@@ -105,27 +48,12 @@ spec:
               readOnly: true
             - name: deps
               mountPath: /deps
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
         - name: prune-generations
           image: nousresearch/hermes-agent
-          command: ["/opt/hermes/.venv/bin/python", "-I", "-c"]
-          args:
-            - |
-              import json, pathlib, shutil, sys
-              for state in pathlib.Path("/opt/data/installs").glob("*/"):
-                  try:
-                      venv = json.loads((state / "facts.json").read_text())["packages"]["venv"]
-                      selected = pathlib.Path(venv["environment"]).parent
-                  except (OSError, ValueError, KeyError, TypeError) as exc:
-                      print(f"skip {state}: {exc!r}", file=sys.stderr)
-                      continue
-                  if selected.parent != state / "environments" or not (selected / "venv" / "pyvenv.cfg").is_file():
-                      print(f"skip {state}: selection {selected} not a local generation", file=sys.stderr)
-                      continue
-                  for gen in (state / "environments").iterdir():
-                      if gen.is_dir() and not gen.is_symlink() and gen != selected:
-                          shutil.rmtree(gen)
-                          shutil.rmtree(state / "leases" / "environments" / gen.name, ignore_errors=True)
-                          print(f"pruned {gen}")
+          command: ["/opt/hermes/.venv/bin/python", "-I", "/scripts/prune-generations.py"]
           resources:
             requests:
               cpu: 25m
@@ -141,6 +69,9 @@ spec:
             - name: deps
               mountPath: /opt/data/installs
               subPath: installs
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
         - name: ensure-deps
           image: nousresearch/hermes-agent
           workingDir: /opt/hermes
