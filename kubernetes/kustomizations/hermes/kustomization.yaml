@@ -22,6 +22,14 @@ resources:
   - ./sandbox-default-netpol.yaml
   - ./sandbox-default-server-secret.yaml
   - ./sandbox-default-client-secret.yaml
+  - ./sandbox-smigz-ssh-cert.yaml
+  - ./sandbox-smigz-deployment.yaml
+  - ./sandbox-smigz-pvc.yaml
+  - ./sandbox-smigz-service.yaml
+  - ./sandbox-smigz-netpol.yaml
+  - ./sandbox-smigz-server-secret.yaml
+  - ./sandbox-smigz-client-secret.yaml
+  - ./profile-smigz-secret.yaml
 
 images:
   - name: nousresearch/hermes-agent
@@ -34,3 +42,6 @@ configMapGenerator:
   - name: hermes-config-file
     files:
       - config.yaml=./hermes-config.yaml
+      - default.yaml=./profile-local.yaml
+      - family.yaml=./profile-local.yaml
+      - smigz.yaml=./profile-smigz.yaml

@@ -1,0 +1,34 @@
+model:
+  default: "qwen/qwen4-35b-a3b"
+  # default: "qwen/qwen3.6-27b"
+  # llama-server (router mode) on smig-mbp-llm, OpenAI-compatible. Not the
+  # built-in lmstudio provider: that one needs LM Studio's /api/v1/models,
+  # which llama-server doesn't serve. Not llamacpp either: that only finds a
+  # server on 127.0.0.1 or one Hermes runs itself. Model IDs are the ones
+  # /v1/models lists; the server also accepts the old LM Studio IDs (e.g.
+  # smig/qwen4-35b-a3b-ud) as aliases, but Hermes would flag them as unlisted.
+  provider: "smig-mbp"
+  base_url: "http://smig-mbp-llm.lab.smig.tech:1234/v1"
+  context_length: 131072
+  aliases:
+    gemma: "smig-mbp/google/gemma-4-e4b"
+    qwen-small: "qwen-small/qwen3-8b"
+    qwen-big: "smig-mbp/qwen/qwen4-35b-a3b"
+    or: "openrouter/anthropic/claude-sonnet-4.6"
+
+auxiliary:
+  compression:
+    provider: "openai"
+    model: "gpt-6-luna"
+    api_key: "${OPENAI_API_KEY}"
+  web_extract:
+    provider: "custom"
+    base_url: "http://smig-inference.lab.smig.tech:8080/v1"
+    model: "qwen3-8b"
+  title_generation:
+    provider: "custom"
+    base_url: "http://smig-inference.lab.smig.tech:8080/v1"
+    model: "qwen3-8b"
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: false
