@@ -42,7 +42,7 @@ spec:
       template:
         spec:
           containers:
-            - image: renovate/renovate:full@sha256:6a80a4486a84de41b7b633b95909dd1a6ea6cbc46c3315808f23ed632ceecfb3
+            - image: renovate/renovate:full@sha256:d43abb7d522df29bd9db67310dec8669fc513f5d9a27ff8ff5df9147e8bb3c3d
               name: renovate-bot
               env:
                 - name: RENOVATE_PLATFORM
