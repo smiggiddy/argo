@@ -30,6 +30,12 @@
       "sourceUrl": "https://github.com/NousResearch/hermes-agent"
     },
     {
+      "description": "Keep home-assistant out of the all-digest group so its updates land on their own",
+      "matchPackageNames": ["ghcr.io/home-assistant/home-assistant"],
+      "groupName": "home-assistant",
+      "groupSlug": "home-assistant"
+    },
+    {
       "description": "New sandbox images restart the Hermes sandboxes: one PR for both, never automerge",
       "matchPackageNames": ["ghcr.io/smiggiddy/hermes-sandbox"],
       "groupName": "hermes-sandbox",
