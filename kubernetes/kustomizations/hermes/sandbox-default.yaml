@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: sandbox
-          image: ghcr.io/smiggiddy/hermes-sandbox:1.0.24@sha256:93305349d9055a996fc29236d58a55d43eeb8da74039ca8800256275dc88525f
+          image: ghcr.io/smiggiddy/hermes-sandbox:1.0.32@sha256:2e13f98aa9ff615f7a8e82e95293c5a4e9f1688b1ca2320dac668e7c159e0552
           ports:
             - containerPort: 2222
               name: ssh
