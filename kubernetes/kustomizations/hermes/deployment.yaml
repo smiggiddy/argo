@@ -69,6 +69,9 @@ spec:
             - name: deps
               mountPath: /opt/data/installs
               subPath: installs
+            - name: deps
+              mountPath: /opt/data/cache/uv
+              subPath: uv-cache
             - name: scripts
               mountPath: /scripts
               readOnly: true
@@ -84,7 +87,7 @@ spec:
               cpu: 100m
               memory: 256Mi
             limits:
-              cpu: "2"
+              cpu: "4"
               memory: 1Gi
           securityContext:
             allowPrivilegeEscalation: false
