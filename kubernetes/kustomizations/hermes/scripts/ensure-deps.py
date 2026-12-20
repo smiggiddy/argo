@@ -16,17 +16,15 @@ if Path("/opt/data/config.yaml").is_file():
 log("checking dependencies")
 sys.path.insert(0, "/opt/hermes")
 import pm
-from pm.extras import extra_supported
-from pm.install import venv_is_current
-from pm.lock import Facts
-from pm.paths import facts_path
+from pm.extras import declined_extras, droppable_extras
+from pm.install import decline_extras, venv_is_current
 
 root = Path("/opt/hermes")
-# Pull supported extras from the image's baked baseline (filtering out platform/Python-gated
-# extras like neutts that pm.recovery.refresh_dependencies currently fails to skip on Python 3.14),
-# and fail loudly via pm.sync_venv rather than silently falling back without plugin deps.
-shipped = (Facts(facts_path()).get("venv") or {}).get("extras") or []
-extras = sorted({e for e in shipped if extra_supported(e, importable=lambda _: False)} | {"exa", "parallel-web"})
+extras = ["all", "telegram", "exa", "parallel-web", "firecrawl", "edge-tts"]
+unwanted = [e for e in droppable_extras(root) if e not in extras]
+if set(unwanted) - declined_extras(root):
+    log(f"declining {len(unwanted)} unwanted extras")
+    decline_extras(unwanted)
 if venv_is_current(extras=extras, project_root=root):
     log("dependencies current")
 else:
@@ -39,7 +37,7 @@ if Path("/opt/hermes/skills").is_dir():
     if r.returncode != 0:
         log(f"warning: skills_sync.py exited {r.returncode}", err=True)
 
-plugins = {"default": ["hermes-mobile-app-connector", "honcho"], "family": ["honcho"], "smigz": ["hermes-mobile-app-connector"]}
+plugins = {"default": ["hermes-mobile-app-connector", "honcho"], "family": ["honcho"], "smigz": ["hermes-mobile-app-connector", "honcho"]}
 declined = []
 
 def profile_home(profile):

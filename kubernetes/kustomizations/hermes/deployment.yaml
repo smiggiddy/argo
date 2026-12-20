@@ -69,6 +69,9 @@ spec:
             - name: deps
               mountPath: /opt/data/installs
               subPath: installs
+            - name: deps
+              mountPath: /opt/data/cache/uv
+              subPath: uv-cache
             - name: scripts
               mountPath: /scripts
               readOnly: true

@@ -33,7 +33,7 @@
 
 ## After a PVC wipe
 
-`smigz` is created and configured from git, except Honcho: run `hermes -p smigz plugins install honcho` and `hermes -p smigz memory setup honcho`, and give it its own workspace.
+`smigz` is created and configured from git (including installing the `honcho` plugin), except Honcho setup: run `hermes -p smigz memory setup honcho` and give it its own workspace.
 
 For `default` and `family`:
 
