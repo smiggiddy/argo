@@ -20,7 +20,7 @@ from pm.extras import declined_extras, droppable_extras
 from pm.install import decline_extras, venv_is_current
 
 root = Path("/opt/hermes")
-extras = ["all", "telegram", "exa", "parallel-web", "firecrawl", "edge-tts"]
+extras = ["all", "telegram", "exa", "parallel-web", "firecrawl", "edge-tts", "anthropic", "stt-whisper"]
 unwanted = [e for e in droppable_extras(root) if e not in extras]
 if set(unwanted) - declined_extras(root):
     log(f"declining {len(unwanted)} unwanted extras")
