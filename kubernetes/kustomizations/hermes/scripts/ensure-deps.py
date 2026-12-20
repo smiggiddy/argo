@@ -1,20 +1,24 @@
 from pathlib import Path
 import json, re, subprocess, sys
 
-sys.path.insert(0, "/opt/hermes")
-import pm
-from pm.install import venv_is_current
-extras = ["exa", "parallel-web"]
-if venv_is_current(extras=extras, project_root=Path("/opt/hermes")):
-    print("dependencies current")
-else:
-    pm.sync_venv(extras, explicit=True)
-
 # Mirror the non-root-safe stage2 boot hooks since the main container bypasses s6.
 if Path("/opt/data/config.yaml").is_file():
     r = subprocess.run([sys.executable, "/opt/hermes/scripts/docker_config_migrate.py"])
     if r.returncode != 0:
         print(f"warning: docker_config_migrate.py exited {r.returncode}", file=sys.stderr)
+
+sys.path.insert(0, "/opt/hermes")
+from hermes_cli.runtime_state import collect_generations
+from pm.environments import install_state_dir
+from pm.recovery import refresh_dependencies
+from pm.runtime import collect_runtime_generations
+
+root = Path("/opt/hermes")
+print(f"dependency environment: {refresh_dependencies(root)}", flush=True)
+removed = collect_generations(root, min_age_seconds=0) + collect_runtime_generations(install_state_dir(root) / "pm-runtime")
+if removed:
+    print(f"collected {len(removed)} unused dependency generations", flush=True)
+
 if Path("/opt/hermes/skills").is_dir():
     r = subprocess.run([sys.executable, "/opt/hermes/tools/skills_sync.py"])
     if r.returncode != 0:
