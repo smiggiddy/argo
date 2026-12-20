@@ -1,20 +1,30 @@
 from pathlib import Path
 import json, re, subprocess, sys
 
-sys.path.insert(0, "/opt/hermes")
-import pm
-from pm.install import venv_is_current
-extras = ["exa", "parallel-web"]
-if venv_is_current(extras=extras, project_root=Path("/opt/hermes")):
-    print("dependencies current")
-else:
-    pm.sync_venv(extras, explicit=True)
-
 # Mirror the non-root-safe stage2 boot hooks since the main container bypasses s6.
 if Path("/opt/data/config.yaml").is_file():
     r = subprocess.run([sys.executable, "/opt/hermes/scripts/docker_config_migrate.py"])
     if r.returncode != 0:
         print(f"warning: docker_config_migrate.py exited {r.returncode}", file=sys.stderr)
+
+sys.path.insert(0, "/opt/hermes")
+import pm
+from pm.extras import extra_supported
+from pm.install import venv_is_current
+from pm.lock import Facts
+from pm.paths import facts_path
+
+root = Path("/opt/hermes")
+# Pull supported extras from the image's baked baseline (filtering out platform/Python-gated
+# extras like neutts that pm.recovery.refresh_dependencies currently fails to skip on Python 3.14),
+# and fail loudly via pm.sync_venv rather than silently falling back without plugin deps.
+shipped = (Facts(facts_path()).get("venv") or {}).get("extras") or []
+extras = sorted({e for e in shipped if extra_supported(e, importable=lambda _: False)} | {"exa", "parallel-web"})
+if venv_is_current(extras=extras, project_root=root):
+    print("dependencies current", flush=True)
+else:
+    pm.sync_venv(extras, explicit=True)
+
 if Path("/opt/hermes/skills").is_dir():
     r = subprocess.run([sys.executable, "/opt/hermes/tools/skills_sync.py"])
     if r.returncode != 0:
