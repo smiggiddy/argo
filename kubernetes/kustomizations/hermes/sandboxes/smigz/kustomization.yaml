@@ -7,6 +7,7 @@ resources:
 
 components:
   - ../components/public-egress
+  - ../components/windmill-egress
   - ../components/tools-volume
   - ../components/large-resources
   - ../components/bind-params

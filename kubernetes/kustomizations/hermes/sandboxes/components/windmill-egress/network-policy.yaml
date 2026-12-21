@@ -1,0 +1,13 @@
+- op: add
+  path: /spec/egress/-
+  value:
+    to:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: windmill
+        podSelector:
+          matchLabels:
+            app.kubernetes.io/name: windmill-app
+    ports:
+      - protocol: TCP
+        port: 8000
