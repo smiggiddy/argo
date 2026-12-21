@@ -126,6 +126,7 @@
       "matchManagers": ["kubernetes"],
       "matchPackageNames": [
         "nousresearch/hermes-agent",
+        "ghcr.io/smiggiddy/hermes-sandbox",
         "ghcr.io/plastic-labs/honcho",
         "ghcr.io/umami-software/umami",
         "docker.io/miniflux/miniflux",
