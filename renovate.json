@@ -36,6 +36,11 @@
       "groupSlug": "home-assistant"
     },
     {
+      "description": "SearXNG tags are YYYY.M.D-<commit>; the hash suffix otherwise reads as a compatibility marker and blocks every update",
+      "matchPackageNames": ["ghcr.io/searxng/searxng"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-[0-9a-f]+$"
+    },
+    {
       "description": "New sandbox images restart the Hermes sandboxes: one PR for both, never automerge",
       "matchPackageNames": ["ghcr.io/smiggiddy/hermes-sandbox"],
       "groupName": "hermes-sandbox",
