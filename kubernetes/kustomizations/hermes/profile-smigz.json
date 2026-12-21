@@ -22,7 +22,7 @@
     "model": "glm-5.3"
   },
   "web": {
-    "search_backend": "searxng"
+    "search_backend": "parallel"
   },
   "terminal": {
     "ssh_host": "hermes-sandbox-smigz",
