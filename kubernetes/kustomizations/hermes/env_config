@@ -1,5 +1,4 @@
 HERMES_HOME=/opt/data
 HOME=/opt/data
 HERMES_WRITE_SAFE_ROOT=/opt/data:/home/sandbox:/tmp
-SEARXNG_URL=http://searxng-svc:8080
 PATH=/opt/tools/bin:/opt/hermes/bin:/opt/hermes/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/data/.local/bin

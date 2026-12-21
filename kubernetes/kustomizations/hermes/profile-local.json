@@ -32,5 +32,8 @@
         }
       }
     }
+  },
+  "web": {
+    "search_backend": "parallel"
   }
 }

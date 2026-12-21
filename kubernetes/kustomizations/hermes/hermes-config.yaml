@@ -54,19 +54,13 @@ quick_commands:
     type: exec
     command: >-
       /opt/hermes/bin/hermes -p default config set web.search_backend exa >/dev/null 2>&1
-      && echo 'Searches now use Exa. Send /searxng to switch back.'
+      && echo 'Searches now use Exa. Send /parallel to switch back.'
       || echo 'Could not switch the search provider.'
   parallel:
     type: exec
     command: >-
       /opt/hermes/bin/hermes -p default config set web.search_backend parallel >/dev/null 2>&1
-      && echo 'Searches now use Parallel. Send /searxng to switch back.'
-      || echo 'Could not switch the search provider.'
-  searxng:
-    type: exec
-    command: >-
-      /opt/hermes/bin/hermes -p default config set web.search_backend searxng >/dev/null 2>&1
-      && echo 'Searches are back on SearXNG.'
+      && echo 'Searches now use Parallel.'
       || echo 'Could not switch the search provider.'
 
 providers:

@@ -17,7 +17,6 @@ use_default_settings:
       - wikidata
       - wikipedia
       - yahoo
-      - yep
       # --- images ---
       - google images
       - bing images
@@ -67,7 +66,6 @@ use_default_settings:
       - askubuntu
       - superuser
       - hackernews
-      - reddit
       - mdn
       - docker hub
       - arch linux wiki
@@ -113,13 +111,13 @@ use_default_settings:
       - wordnik
       - mymemory translated
       - lingva
-      - wolframalpha
       - currency
       - wttr.in
       - bt4g
 
 general:
   instance_name: "SearXNG"
+  contact_url: "mailto:no-reply@smigz.com"
   enable_metrics: true
 
 search:
@@ -156,7 +154,7 @@ server:
 outgoing:
   request_timeout: 6.0
   max_request_timeout: 15.0
-  useragent_suffix: "(smig homelab; admin@smig.tech)"
+  useragent_suffix: "(no-reply@smigz.com)"
   pool_connections: 100
   pool_maxsize: 20
   enable_http2: true
@@ -193,8 +191,6 @@ engines:
     disabled: false
   - name: hackernews
     disabled: false
-  - name: reddit
-    disabled: false
   - name: huggingface
     disabled: false
   - name: nixos wiki
@@ -228,8 +224,6 @@ engines:
   - name: yahoo
     disabled: false
     enable_http2: false
-  - name: yep
-    disabled: false
 
   - name: duckduckgo
     weight: 2
@@ -243,9 +237,6 @@ engines:
     timeout: 6.0
   - name: gentoo
     timeout: 6
-  - name: wolframalpha
-    disabled: false
-    timeout: 6.0
 
   - name: piped
     inactive: false
