@@ -73,11 +73,15 @@ providers:
   smig-mbp:
     name: "smig-mbp"
     base_url: "http://smig-mbp-llm.lab.smig.tech:1234/v1"
+    # llama-server has no auth, but a non-placeholder api_key silences
+    # resolve_provider_client's "no resolvable api_key" warning.
+    api_key: "llamacpp"
     discover_models: true
 
   qwen-small:
     name: "qwen-small"
     base_url: "http://smig-inference.lab.smig.tech:8080/v1"
+    api_key: "llamacpp"
     model: "qwen3-8b"
     discover_models: true
 
