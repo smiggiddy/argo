@@ -1,0 +1,117 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+replacements:
+  # Populate fields selected by base names before renaming resources below.
+  - source:
+      kind: ConfigMap
+      name: sandbox-params
+      fieldPath: data.principals
+    targets:
+      - select:
+          kind: ExternalSecret
+          name: sandbox-server
+        fieldPaths:
+          - spec.target.template.data.principals
+  - source:
+      kind: ConfigMap
+      name: sandbox-params
+      fieldPath: data.host_key_property
+    targets:
+      - select:
+          kind: ExternalSecret
+          name: sandbox-server
+        fieldPaths:
+          - spec.data.0.remoteRef.property
+  - source:
+      kind: ConfigMap
+      name: sandbox-params
+      fieldPath: data.profile
+    targets:
+      - select:
+          kind: VaultDynamicSecret
+          name: sandbox-ssh-cert
+        fieldPaths:
+          - spec.path
+        options:
+          delimiter: "/"
+          index: 2
+  - source:
+      kind: ConfigMap
+      name: sandbox-params
+      fieldPath: data.cert_generator
+    targets:
+      - select:
+          kind: ExternalSecret
+          name: sandbox-client
+        fieldPaths:
+          - spec.dataFrom.0.sourceRef.generatorRef.name
+      - select:
+          kind: VaultDynamicSecret
+          name: sandbox-ssh-cert
+        fieldPaths:
+          - metadata.name
+  - source:
+      kind: ConfigMap
+      name: sandbox-params
+      fieldPath: data.name
+    targets:
+      - select:
+          kind: Deployment
+          name: hermes-sandbox
+        fieldPaths:
+          - spec.template.spec.volumes.[name=ssh-keys].secret.secretName
+        options:
+          delimiter: "-"
+          index: 0
+      - select:
+          kind: Deployment
+          name: hermes-sandbox
+        fieldPaths:
+          - metadata.name
+          - metadata.labels.app
+          - spec.selector.matchLabels.app
+          - spec.template.metadata.labels.app
+          - spec.template.spec.volumes.[name=home].persistentVolumeClaim.claimName
+      - select:
+          kind: PersistentVolumeClaim
+          name: hermes-sandbox
+        fieldPaths:
+          - metadata.name
+      - select:
+          kind: Service
+          name: hermes-sandbox
+        fieldPaths:
+          - metadata.name
+          - spec.selector.app
+      - select:
+          kind: NetworkPolicy
+          name: hermes-sandbox
+        fieldPaths:
+          - metadata.name
+          - spec.podSelector.matchLabels.app
+      - select:
+          kind: ExternalSecret
+          name: sandbox-server
+        fieldPaths:
+          - metadata.name
+          - spec.target.name
+        options:
+          delimiter: "-"
+          index: 0
+      - select:
+          kind: ExternalSecret
+          name: sandbox-client
+        fieldPaths:
+          - metadata.name
+          - spec.target.name
+        options:
+          delimiter: "-"
+          index: 0
+      # Give each overlay's local-config ConfigMap a unique name so multiple
+      # overlays can be accumulated into the parent kustomization without colliding.
+      - select:
+          kind: ConfigMap
+          name: sandbox-params
+        fieldPaths:
+          - metadata.name
