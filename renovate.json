@@ -212,12 +212,12 @@
     },
     {
       "customType": "regex",
-      "description": "Mattermost base image tag and ARM64 digest",
+      "description": "Mattermost base and builder image tags and digests",
       "managerFilePatterns": [
         "/^argo-workflows/.+\\.ya?ml$/"
       ],
       "matchStrings": [
-        "# renovate: datasource=docker depName=(?<depName>\\S+)\\n\\s*- name: base-image-tag\\n\\s*value: \"(?<currentValue>[^\"]+)\"\\n\\s*- name: base-image-arm64-digest\\n\\s*value: \"(?<currentDigest>sha256:[a-f0-9]+)\""
+        "# renovate: datasource=docker depName=(?<depName>\\S+)\\n\\s*- name: (?:base|builder)-image-tag\\n\\s*value: \"(?<currentValue>[^\"]+)\"\\n\\s*- name: (?:base|builder)-image-digest\\n\\s*value: \"(?<currentDigest>sha256:[a-f0-9]+)\""
       ],
       "datasourceTemplate": "docker"
     },
@@ -234,12 +234,12 @@
     },
     {
       "customType": "regex",
-      "description": "Mattermost base image tag and ARM64 digest in GitHub Actions",
+      "description": "Mattermost base and builder image tags and digests in GitHub Actions",
       "managerFilePatterns": [
         "/^\\.github/workflows/.+\\.ya?ml$/"
       ],
       "matchStrings": [
-        "# renovate: datasource=docker depName=(?<depName>\\S+)\\n\\s*BASE_IMAGE_TAG: \"(?<currentValue>[^\"]+)\"\\n\\s*BASE_IMAGE_ARM64_DIGEST: \"(?<currentDigest>sha256:[a-f0-9]+)\""
+        "# renovate: datasource=docker depName=(?<depName>\\S+)\\n\\s*(?:BASE|BUILDER)_IMAGE_TAG: \"(?<currentValue>[^\"]+)\"\\n\\s*(?:BASE|BUILDER)_IMAGE_DIGEST: \"(?<currentDigest>sha256:[a-f0-9]+)\""
       ],
       "datasourceTemplate": "docker"
     },

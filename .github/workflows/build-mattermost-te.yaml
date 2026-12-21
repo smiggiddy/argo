@@ -30,10 +30,13 @@ concurrency:
 env:
   IMAGE: cr.smigz.com/mattermost-te
   # renovate: datasource=github-releases depName=mattermost/mattermost
-  MM_VERSION: "v12.1.1"
-  # renovate: datasource=docker depName=ubuntu
-  BASE_IMAGE_TAG: "26.04"
-  BASE_IMAGE_ARM64_DIGEST: "sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd"
+  MM_VERSION: "v12.2.1"
+  # renovate: datasource=docker depName=cgr.dev/chainguard/static
+  BASE_IMAGE_TAG: "latest-glibc"
+  BASE_IMAGE_DIGEST: "sha256:9616212efb30553fb3426d2ce6dc82ff0c0199b209052683a76401331b654b80"
+  # renovate: datasource=docker depName=cgr.dev/chainguard/go
+  BUILDER_IMAGE_TAG: "latest-dev"
+  BUILDER_IMAGE_DIGEST: "sha256:3f8c96dae68692d22b5af615818d9985a085c4ba7dbebf553e60828bf98f30b4"
 
 jobs:
   build:
@@ -74,7 +77,7 @@ jobs:
           existing_base=$(jq -r '
             (if has("config") then . else (.["linux/arm64"] // {}) end)
             | .config.Labels["org.opencontainers.image.base.digest"] // ""' <<< "${image}")
-          if [ "${existing_base}" = "${BASE_IMAGE_ARM64_DIGEST}" ]; then
+          if [ "${existing_base}" = "${BASE_IMAGE_DIGEST}" ]; then
             echo "${TAG} already built from ${existing_base}, skipping" | tee -a "$GITHUB_STEP_SUMMARY"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
@@ -90,7 +93,7 @@ jobs:
           sparse-checkout: server/build
           persist-credentials: false
 
-      - name: Patch Dockerfile for ARM64
+      - name: Patch Dockerfile for smigtech CA
         if: steps.existing.outputs.skip != 'true'
         working-directory: server/build
         env:
@@ -98,47 +101,19 @@ jobs:
         run: |
           set -euo pipefail
 
-          # 1. Replace base image tag and pin ARM64 digest
-          sed -i "s|FROM ubuntu:[^@]*@sha256:[a-f0-9]*|FROM ubuntu:${BASE_IMAGE_TAG}@${BASE_IMAGE_ARM64_DIGEST}|" Dockerfile
+          awk '
+            /^RUN chown -R 2000:2000 \/base-chroot\/etc\/ssl\/certs/ {
+              print "COPY smigtech.pem /tmp/smigtech.pem"
+              print "RUN test -f /base-chroot/etc/ssl/certs/ca-certificates.crt \\"
+              print "  && echo >> /base-chroot/etc/ssl/certs/ca-certificates.crt \\"
+              print "  && cat /tmp/smigtech.pem >> /base-chroot/etc/ssl/certs/ca-certificates.crt"
+              print ""
+            }
+            { print }
+          ' Dockerfile > Dockerfile.tmp && mv Dockerfile.tmp Dockerfile
 
-          # 2. Replace individual library COPY lines with ldd-based approach
-          #    The upstream paths (/usr/lib/libpng.so*) don't match arm64 naming
-          #    (e.g. libpng16.so* at /usr/lib/aarch64-linux-gnu/), so we gather
-          #    all needed libs dynamically using ldd in the builder stage.
-          cat > /tmp/patch.awk << 'AWKEOF'
-          /^# Final stage/ {
-            print "# Add self-signed CA cert"
-            print "COPY smigtech.pem /usr/local/share/ca-certificates/ca.crt"
-            print "RUN update-ca-certificates"
-            print ""
-            print "# Gather shared libraries needed by document processing binaries"
-            print "RUN mkdir -p /staging/usr/lib && \\"
-            print "  for bin in /usr/bin/pdftotext /usr/bin/wvText /usr/bin/wvWare /usr/bin/unrtf /usr/bin/tidy; do \\"
-            print "    for lib in $(ldd \"$bin\" 2>/dev/null | grep -oE \"/usr/lib/[^ ]+\" || true); do \\"
-            print "      cp -L \"$lib\" /staging/usr/lib/ 2>/dev/null || true; \\"
-            print "    done; \\"
-            print "  done"
-            print ""
-          }
-          /^COPY --from=builder \/usr\/lib\/lib/ { next }
-          /^# Copy necessary libraries/ {
-            print "# Copy necessary libraries for document processing utilities"
-            print "COPY --from=builder /staging/usr/lib/ /usr/lib/"
-            next
-          }
-          { print }
-          AWKEOF
-          awk -f /tmp/patch.awk Dockerfile > Dockerfile.tmp && mv Dockerfile.tmp Dockerfile
-
-          # --- Verify patches applied ---
-          if ! grep -q "FROM ubuntu:${BASE_IMAGE_TAG}@${BASE_IMAGE_ARM64_DIGEST}" Dockerfile; then
-            echo "::error::Failed to set ARM64 base image digest"
-            echo "FROM line is: $(grep '^FROM' Dockerfile | head -1)"
-            exit 1
-          fi
-
-          if ! grep -q '/staging/usr/lib/' Dockerfile; then
-            echo "::error::Failed to patch library gathering step"
+          if ! grep -q '^COPY smigtech.pem' Dockerfile; then
+            echo "::error::Failed to add smigtech CA step"
             exit 1
           fi
 
@@ -167,7 +142,9 @@ jobs:
 
           docker build --platform=linux/arm64 \
             --build-arg MM_PACKAGE="${MM_PACKAGE}" \
-            --label org.opencontainers.image.base.digest="${BASE_IMAGE_ARM64_DIGEST}" \
+            --build-arg BASE_IMAGE="cgr.dev/chainguard/static:${BASE_IMAGE_TAG}@${BASE_IMAGE_DIGEST}" \
+            --build-arg BUILDER_IMAGE="cgr.dev/chainguard/go:${BUILDER_IMAGE_TAG}@${BUILDER_IMAGE_DIGEST}" \
+            --label org.opencontainers.image.base.digest="${BASE_IMAGE_DIGEST}" \
             -t "${TAG}" .
           docker push "${TAG}"
 
