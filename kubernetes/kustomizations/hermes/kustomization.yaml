@@ -8,9 +8,9 @@ resources:
   - ./sandbox-runtime-class.yaml
   - ./sandbox-ssh-serviceaccount.yaml
   - ./sandbox-ssh-ca.yaml
-  - ./sandbox-default.yaml
-  - ./sandbox-family.yaml
-  - ./sandbox-smigz.yaml
+  - ./sandboxes/default
+  - ./sandboxes/family
+  - ./sandboxes/smigz
   - ./profile-smigz-secret.yaml
 
 images:
