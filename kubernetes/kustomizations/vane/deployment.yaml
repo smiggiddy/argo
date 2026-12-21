@@ -59,11 +59,11 @@ spec:
               type: RuntimeDefault
           resources:
             requests:
-              memory: "256Mi"
-              cpu: "300m"
-            limits:
               memory: "512Mi"
               cpu: "500m"
+            limits:
+              memory: "2Gi"
+              cpu: "1000m"
       volumes:
         - name: perplexica-data
           persistentVolumeClaim:
