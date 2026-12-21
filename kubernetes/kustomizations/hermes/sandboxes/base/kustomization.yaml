@@ -7,3 +7,7 @@ resources:
   - ./service.yaml
   - ./network-policy.yaml
   - ./ssh-secrets.yaml
+
+images:
+  - name: ghcr.io/smiggiddy/hermes-sandbox
+    newTag: 1.0.32@sha256:2e13f98aa9ff615f7a8e82e95293c5a4e9f1688b1ca2320dac668e7c159e0552
