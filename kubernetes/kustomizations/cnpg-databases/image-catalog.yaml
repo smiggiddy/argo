@@ -19,6 +19,6 @@ spec:
     - major: 16
       image: ghcr.io/cloudnative-pg/postgresql:16.16-minimal-trixie@sha256:ab6a333b523a20ee222d0739d33d3f94241adda5c42025749aa96f706a847e2b
     - major: 17
-      image: ghcr.io/cloudnative-pg/postgresql:17.11-minimal-trixie@sha256:eb06deb9dab3706c9dc8dce4b24677f0b55a8887918cd26d2a3cc59b2c12c3ee
+      image: ghcr.io/cloudnative-pg/postgresql:17.12-minimal-trixie@sha256:cc034525dd9b064022fdd72fb3653167fcd396e1bcfa0aea5f6185e1ac374b52
     - major: 18
       image: ghcr.io/cloudnative-pg/postgresql:18.6-minimal-trixie@sha256:ec2ed3404e89fff99643901b58a2a34c46a46345fe69a3d96500b82f995c327b
