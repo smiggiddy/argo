@@ -10,4 +10,4 @@ resources:
 
 images:
   - name: ghcr.io/smiggiddy/hermes-sandbox
-    newTag: 1.0.32@sha256:2e13f98aa9ff615f7a8e82e95293c5a4e9f1688b1ca2320dac668e7c159e0552
+    newTag: 1.0.36@sha256:81ebd4adc5835a1f2985150c6f120e000a69760f27739fc64e00012cf6088bba
