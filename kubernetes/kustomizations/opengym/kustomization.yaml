@@ -26,6 +26,6 @@ configMapGenerator:
 # web images of one release belong to the same version.
 images:
   - name: ghcr.io/duartesantos8/opengym-api
-    newTag: "1.4.7@sha256:8f66d869af24b6c41cdb847f4ade24a42eae0d415389a6e2a51e9899fd2f4056"
+    newTag: "1.4.7@sha256:a3ce0f7d77d6b7f5a4bc4388b366094621eb22ada1c0c49b8611af750fe89fb7"
   - name: ghcr.io/duartesantos8/opengym-web
-    newTag: "1.4.7@sha256:082c6734871eed56d9f870cc6184d7bbf40e0e790cf2d151912bf0139f6ea681"
+    newTag: "1.4.7@sha256:f513e0e257cfdc729a032bbb76e6c2edd2a634bb02f4ef657de0321c9d0d8ea9"
