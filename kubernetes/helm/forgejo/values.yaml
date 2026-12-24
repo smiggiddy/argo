@@ -164,7 +164,7 @@ extraDeploy:
       namespace: longhorn-system
     spec:
       task: backup
-      cron: "0 30 3 * * *"
+      cron: "30 3 * * *"
       retain: 14
       concurrency: 1
       groups: [forgejo]
