@@ -1,7 +1,7 @@
 image:
   rootless: true
   # Must not be older than the version that last touched the DB
-  tag: 17.0.1
+  tag: 17.0.5
 
 persistence:
   enabled: true
