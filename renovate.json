@@ -97,6 +97,11 @@
       "enabled": false
     },
     {
+      "description": "The forgejo chart appends -rootless to image.tag, so a digest pinned into the tag renders an invalid image reference",
+      "matchPackageNames": ["code.forgejo.org/forgejo/forgejo"],
+      "pinDigests": false
+    },
+    {
       "description": "OpenCloud rolling releases can carry breaking changes: review every bump",
       "matchPackageNames": ["opencloudeu/opencloud-rolling"],
       "automerge": false
