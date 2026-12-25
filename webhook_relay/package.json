@@ -12,8 +12,8 @@
   "devDependencies": {
     "@types/node": "26.6.12",
     "smee-client": "5.0.0",
-    "typescript": "7.0.2",
-    "wrangler": "4.175.0"
+    "typescript": "7.1.2",
+    "wrangler": "4.176.2"
   },
   "dependencies": {
     "@hono/cloudflare-workers": "^1.0.1",
