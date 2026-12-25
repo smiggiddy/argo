@@ -15,9 +15,9 @@ spec:
   # OLTP databases whose heaviest plan costs ~6k against jit_above_cost=100000.
   images:
     - major: 15
-      image: ghcr.io/cloudnative-pg/postgresql:15.20-minimal-trixie@sha256:68dbfeed49b5fab7a7539215770690666d8aa56318b323b0eadf59a12cef0b53
+      image: ghcr.io/cloudnative-pg/postgresql:15.20-minimal-trixie@sha256:b1f0769720ec823597b913ee5eeddd836ff7821df54a1d7781cc050b10d7bd32
     - major: 16
-      image: ghcr.io/cloudnative-pg/postgresql:16.16-minimal-trixie@sha256:ab6a333b523a20ee222d0739d33d3f94241adda5c42025749aa96f706a847e2b
+      image: ghcr.io/cloudnative-pg/postgresql:16.16-minimal-trixie@sha256:f3a635de522d50756e4bf45e8c6d253f1d4595972c059e9881dbd80088ccc6d9
     - major: 17
       image: ghcr.io/cloudnative-pg/postgresql:17.11-minimal-trixie@sha256:eb06deb9dab3706c9dc8dce4b24677f0b55a8887918cd26d2a3cc59b2c12c3ee
     - major: 18
