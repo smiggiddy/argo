@@ -51,7 +51,7 @@ spec:
           secret:
             secretName: cr-smigz-com-registry
       container:
-        image: quay.io/buildah/stable:v1.46.1@sha256:e4b804a8393d74c7547f7c222f39c6a69cff3407800d137934e801240ce07dbe
+        image: quay.io/buildah/stable:v1.46.1@sha256:50124839f55e07941d6561c5461889ab6d6509abb941fdee3224d53d56c0c92d
         volumeMounts:
           - name: docker-config
             mountPath: /.docker
