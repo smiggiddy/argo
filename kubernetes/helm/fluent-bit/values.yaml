@@ -1,5 +1,8 @@
 kind: DaemonSet
 
+# Batch output flushes to reduce filesystem buffer chunk-file churn.
+flush: 5
+
 testFramework:
   enabled: false
 
