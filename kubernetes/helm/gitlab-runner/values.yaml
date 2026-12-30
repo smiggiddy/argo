@@ -49,6 +49,20 @@ runners:
           pull_policy = "if-not-present"
           poll_interval = 1
           helper_image = "registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:arm64-v${CI_RUNNER_VERSION}"
+          # Leaves time for jobs to wait for a node with room, or for a large image
+          poll_timeout = 600
+          # Defaults for every job. There is no CPU limit, so jobs can use idle cores.
+          cpu_request = "250m"
+          memory_request = "256Mi"
+          memory_limit = "2Gi"
+          helper_cpu_request = "50m"
+          helper_memory_request = "64Mi"
+          helper_memory_limit = "512Mi"
+          # Jobs can ask for more with KUBERNETES_* variables. Asking for more
+          # than these maximums fails the job.
+          cpu_request_overwrite_max_allowed = "4"
+          memory_request_overwrite_max_allowed = "4Gi"
+          memory_limit_overwrite_max_allowed = "8Gi"
 
       [[runners.kubernetes.volumes.secret]]
           name = "smigtech-cert"
