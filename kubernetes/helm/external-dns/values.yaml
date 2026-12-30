@@ -9,7 +9,7 @@ sources:
 provider:
   name: pihole
 extraArgs:
-  pihole-server: http://192.168.100.125:8080
+  pihole-server: http://192.168.100.47:8080
 
 resources:
   requests:
