@@ -186,6 +186,8 @@ kubelet:
           - *jobKubeProxy
     cadvisor:
       spec:
+        # Short CI jobs barely show up at the default 30s
+        interval: 15s
         # replaces the shared list above for cadvisor only. Drops are
         # kube-prometheus-stack's cAdvisorMetricRelabelings defaults, and they
         # must run before the id labeldrop or the non-pod cgroup drop can't match.
