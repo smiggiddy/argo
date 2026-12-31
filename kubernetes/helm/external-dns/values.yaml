@@ -6,6 +6,8 @@ sources:
   # tcproute/udproute sources watch v1alpha2, which Gateway API v1.6 no longer
   # serves; the informer never syncs and external-dns exits
   - gateway-httproute
+excludeDomains:
+  - code-server.lab.smig.tech
 provider:
   name: pihole
 extraArgs:
