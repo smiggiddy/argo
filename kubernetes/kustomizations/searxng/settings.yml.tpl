@@ -154,7 +154,6 @@ server:
 outgoing:
   request_timeout: 6.0
   max_request_timeout: 15.0
-  useragent_suffix: "(no-reply@smigz.com)"
   pool_connections: 100
   pool_maxsize: 20
   enable_http2: true
