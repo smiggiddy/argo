@@ -36,7 +36,7 @@ env:
   BASE_IMAGE_DIGEST: "sha256:9616212efb30553fb3426d2ce6dc82ff0c0199b209052683a76401331b654b80"
   # renovate: datasource=docker depName=cgr.dev/chainguard/go
   BUILDER_IMAGE_TAG: "latest-dev"
-  BUILDER_IMAGE_DIGEST: "sha256:3f8c96dae68692d22b5af615818d9985a085c4ba7dbebf553e60828bf98f30b4"
+  BUILDER_IMAGE_DIGEST: "sha256:fca18d0936f43b6bcca75f63bfc26f8cb002c4f8c019831fd3871b7ee2f856e5"
 
 jobs:
   build:

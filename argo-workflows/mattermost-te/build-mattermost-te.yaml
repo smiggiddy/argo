@@ -23,7 +23,7 @@ spec:
       - name: builder-image-tag
         value: "latest-dev"
       - name: builder-image-digest
-        value: "sha256:3f8c96dae68692d22b5af615818d9985a085c4ba7dbebf553e60828bf98f30b4"
+        value: "sha256:fca18d0936f43b6bcca75f63bfc26f8cb002c4f8c019831fd3871b7ee2f856e5"
 
   templates:
     - name: main
@@ -51,7 +51,7 @@ spec:
           secret:
             secretName: smigtech-ca-cert
       container:
-        image: quay.io/buildah/stable:v1.46.1@sha256:e4b804a8393d74c7547f7c222f39c6a69cff3407800d137934e801240ce07dbe
+        image: quay.io/buildah/stable:v1.46.1@sha256:205b010c9432fadd33c20101349a0169a13e0fc7324b12cf7f08227c8031757c
         volumeMounts:
           - name: docker-config
             mountPath: /.docker
