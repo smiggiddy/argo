@@ -23,4 +23,4 @@ images:
   # original image is image: searxng/searxng:2025.8.1-3d96414@sha256:3f229455cee2e21bd9bd910fd1193687b380ebe2a083e15ad19bd5df72bab47f
   - name: searxng/searxng
     newName: ghcr.io/searxng/searxng
-    newTag: 2027.1.1-07324fe00@sha256:867d7e0ac0f13890c4f2f6ed1b1b511ee385ec8906404132e9867013562287c0
+    newTag: 2027.1.2-010a6fd67@sha256:aea004fd5a798763c4549a0f454413a2b0e651e742365d4183d9dea1dcc3266e
